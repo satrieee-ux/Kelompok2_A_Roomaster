@@ -13,3 +13,5 @@ env.json
 .env
 *.keystore
 key.properties
+dart_defines.json
+*.patch

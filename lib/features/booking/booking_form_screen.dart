@@ -108,7 +108,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
         refreshAll(ref);
       } catch (_) {}
     }
-    if (mounted) context.go('/rooms/${widget.roomId}');
+    if (mounted) openRoom(context, widget.roomId);
   }
 
   Future<void> _continue() async {

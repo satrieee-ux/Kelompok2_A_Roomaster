@@ -79,7 +79,7 @@ final routerP = Provider<GoRouter>((ref) {
       GoRoute(path: '/login-its/password', builder: (_, s) => ItsPasswordScreen(email: s.extra as String? ?? '')),
 
       // Ruangan & pencarian
-      GoRoute(path: '/rooms', builder: (_, s) => RoomsScreen(category: s.uri.queryParameters['category'])),
+      GoRoute(path: '/rooms', pageBuilder: (c, s) => _fade(s, RoomsScreen(category: s.uri.queryParameters['category']))),
       GoRoute(path: '/rooms/:id', builder: (_, s) => RoomDetailScreen(id: _id(s), initialTab: int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0)),
       GoRoute(
   path: '/rooms/:id/book',
@@ -94,7 +94,7 @@ final routerP = Provider<GoRouter>((ref) {
       GoRoute(path: '/booking/:id/dokumen', builder: (_, s) => BookingDocsScreen(id: _id(s))),
       GoRoute(path: '/booking/:id/ringkasan', builder: (_, s) => BookingReviewScreen(id: _id(s))),
       GoRoute(path: '/booking/:id/berhasil', builder: (_, s) => BookingSuccessScreen(id: _id(s))),
-      GoRoute(path: '/bookings', builder: (_, __) => const BookingsScreen()),
+      GoRoute(path: '/bookings', pageBuilder: (c, s) => _fade(s, const BookingsScreen())),
       GoRoute(path: '/bookings/:id', builder: (_, s) => BookingSummaryScreen(id: _id(s))),
       GoRoute(path: '/checkin/:id', builder: (_, s) => CheckInScreen(id: _id(s))),
       GoRoute(path: '/checkin/:id/success', builder: (_, __) => const CheckInSuccessScreen()),
@@ -102,7 +102,7 @@ final routerP = Provider<GoRouter>((ref) {
       GoRoute(path: '/checkout/:id/success', builder: (_, s) => CheckOutSuccessScreen(id: _id(s))),
 
       // QReport
-      GoRoute(path: '/qreporting', builder: (_, __) => const QReportScanScreen()),
+      GoRoute(path: '/qreporting', pageBuilder: (c, s) => _fade(s, const QReportScanScreen())),
       GoRoute(
         path: '/qreporting/report',
         builder: (_, s) => ReportFormScreen(roomId: int.tryParse(s.uri.queryParameters['room'] ?? ''), draftId: int.tryParse(s.uri.queryParameters['draft'] ?? '')),
@@ -115,7 +115,7 @@ final routerP = Provider<GoRouter>((ref) {
       GoRoute(path: '/notifikasi', builder: (_, __) => const NotificationsScreen()),
       GoRoute(path: '/chat', builder: (_, __) => const ChatListScreen()),
       GoRoute(path: '/chat/:id', builder: (_, s) => ChatRoomScreen(id: _id(s))),
-      GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+      GoRoute(path: '/profile', pageBuilder: (c, s) => _fade(s, const ProfileScreen())),
       GoRoute(path: '/profile/edit', builder: (_, __) => const EditProfileScreen()),
 
       // TU
@@ -127,7 +127,15 @@ final routerP = Provider<GoRouter>((ref) {
       GoRoute(path: '/sarpras/history', builder: (_, __) => const SarprasHistoryScreen()),
       GoRoute(path: '/sarpras/report/:id', builder: (_, s) => DamageReportScreen(id: _id(s))),
       GoRoute(path: '/sarpras/updated', builder: (_, __) => const StatusUpdatedScreen()),
-      GoRoute(path: '/menu-utama', builder: (_, __) => const RoleGate()),
+      GoRoute(path: '/menu-utama', pageBuilder: (c, s) => _fade(s, const RoleGate())),
     ],
   );
 });
+
+/// Transisi fade untuk halaman tab (bukan slide).
+CustomTransitionPage<void> _fade(GoRouterState s, Widget child) => CustomTransitionPage<void>(
+      key: s.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 220),
+      transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: CurvedAnimation(parent: a, curve: Curves.easeOut), child: c),
+    );

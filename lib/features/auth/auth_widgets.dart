@@ -194,7 +194,7 @@ class SocialLogin extends StatelessWidget {
         if (myits != null) ...[
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: () => context.push('/login-its/email'),
+            onTap: () => context.push('/login-its/accounts'),
             child: Container(
               height: 38,
               decoration: BoxDecoration(

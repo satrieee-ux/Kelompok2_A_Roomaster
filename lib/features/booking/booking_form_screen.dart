@@ -96,6 +96,10 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
   }
 
   Future<void> _cancel() async {
+    if (widget.bookingId != null) {
+      context.pop();
+      return;
+    }
     final ok = await showConfirmDialog(context, title: 'Cancel Booking?', message: 'Your progress on this form will be discarded.', confirmLabel: 'Yes', cancelLabel: 'No');
     if (!ok || !mounted) return;
     if (_bookingId != null) {
@@ -113,7 +117,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
       return;
     }
     setState(() => _busy = true);
-    try {
+        try {
       String hh(int h) => '${h.toString().padLeft(2, '0')}:00:00';
       final id = await ref.read(bookingRepoP).saveDraft(
             id: _bookingId,
@@ -127,7 +131,12 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
           );
       _bookingId = id;
       refreshAll(ref);
-      if (mounted) context.push('/booking/$id/dokumen');
+      if (!mounted) return;
+      if (widget.bookingId != null) {
+        context.pop(); // kembali ke layar dokumen yang sama
+      } else {
+        context.push('/booking/$id/dokumen');
+      }
     } catch (e) {
       final m = friendlyError(e);
       if (mounted) showSnack(context, m.contains('bentrok') || m.contains('exclusion') ? 'Jam yang dipilih sudah terpakai. Pilih jam lain.' : m);

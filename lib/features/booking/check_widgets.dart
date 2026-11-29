@@ -27,7 +27,7 @@ import '../../data/models.dart';
 // Check-in / Check-out
 // ---------------------------------------------------------------------
 class ConditionForm extends StatelessWidget {
-  const ConditionForm({required this.files, required this.onCamera, required this.onGallery, required this.onRemove, required this.notes});
+  const ConditionForm({super.key, required this.files, required this.onCamera, required this.onGallery, required this.onRemove, required this.notes});
   final List<PickedUpload> files;
   final VoidCallback onCamera, onGallery;
   final void Function(int) onRemove;

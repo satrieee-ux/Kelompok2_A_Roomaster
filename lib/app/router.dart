@@ -81,7 +81,13 @@ final routerP = Provider<GoRouter>((ref) {
       // Ruangan & pencarian
       GoRoute(path: '/rooms', builder: (_, s) => RoomsScreen(category: s.uri.queryParameters['category'])),
       GoRoute(path: '/rooms/:id', builder: (_, s) => RoomDetailScreen(id: _id(s), initialTab: int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0)),
-      GoRoute(path: '/rooms/:id/book', builder: (_, s) => BookingFormScreen(roomId: _id(s))),
+      GoRoute(
+  path: '/rooms/:id/book',
+  builder: (_, s) => BookingFormScreen(
+    roomId: _id(s),
+    bookingId: int.tryParse(s.uri.queryParameters['draft'] ?? ''),
+  ),
+),
       GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
 
       // Booking

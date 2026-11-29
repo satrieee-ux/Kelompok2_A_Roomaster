@@ -21,7 +21,7 @@ String sarprasFirstDesc(Report r) => r.deskripsi.isEmpty ? '-' : r.deskripsi;
 
 /// Kartu laporan aktif / riwayat milik Sarpras.
 class SarprasReportCard extends StatelessWidget {
-  const SarprasReportCard({required this.r, required this.onDetails, this.showPill = false});
+  const SarprasReportCard({super.key, required this.r, required this.onDetails, this.showPill = false});
   final Report r;
   final VoidCallback onDetails;
   final bool showPill;

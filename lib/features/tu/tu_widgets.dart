@@ -26,7 +26,7 @@ String tuRoleLabel(String peran) => 'Mahasiswa ITS';
 BoxDecoration tuWhiteCard() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: C.shadowCard);
 
 class TuQueueCard extends StatelessWidget {
-  const TuQueueCard({required this.b, required this.onReview, this.onQuickApprove});
+  const TuQueueCard({super.key, required this.b, required this.onReview, this.onQuickApprove});
   final Booking b;
   final VoidCallback onReview;
   final VoidCallback? onQuickApprove;

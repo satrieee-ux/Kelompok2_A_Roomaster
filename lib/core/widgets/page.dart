@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import 'headers.dart';
+import 'system_bar.dart';
 
 /// Kerangka layar: header sticky (atas) + isi menggulir + bar sticky (bawah).
 /// Sesuai aturan proyek: header & navbar tidak ikut scroll; ujung scroll = tinggi bar bawah + 20px.
@@ -14,6 +16,7 @@ class PageShell extends StatelessWidget {
     this.scroll = true,
     this.onRefresh,
     this.controller,
+    this.topColor,
   });
   final Widget? header;
   final Widget child;
@@ -24,11 +27,25 @@ class PageShell extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final ScrollController? controller;
 
+  /// Warna bagian paling atas layar (untuk status bar). Bila null, ditebak dari header.
+  final Color? topColor;
+
+  Color _top() {
+    if (topColor != null) return topColor!;
+    final h = header;
+    if (h is TopAppBar) return h.plain ? C.grey100 : Colors.white;
+    if (h is ChatHeader) return Colors.white;
+    if (h != null) return C.primary900;
+    return bg;
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget body = scroll ? SingleChildScrollView(controller: controller, physics: const AlwaysScrollableScrollPhysics(), padding: padding, child: child) : child;
     if (onRefresh != null && scroll) body = RefreshIndicator(onRefresh: onRefresh!, child: body);
-    return Scaffold(
+    return SystemBarTint(
+      color: _top(),
+      child: Scaffold(
       backgroundColor: bg,
       resizeToAvoidBottomInset: true,
       body: Column(children: [
@@ -36,6 +53,6 @@ class PageShell extends StatelessWidget {
         Expanded(child: body),
         if (bottom != null) bottom!,
       ]),
-    );
+    ));
   }
 }

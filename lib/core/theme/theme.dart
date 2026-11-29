@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
 
@@ -16,6 +17,10 @@ ThemeData buildTheme() {
     splashFactory: InkRipple.splashFactory,
   );
   return base.copyWith(
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
     textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
       bodyColor: C.grey800,
       displayColor: C.grey800,

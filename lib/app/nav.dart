@@ -47,3 +47,9 @@ void goBack(BuildContext c, [String fallback = '/menu-utama']) {
     c.go(fallback);
   }
 }
+
+/// Buka detail ruangan dengan riwayat navigasi (agar bisa swipe-back).
+void openRoom(BuildContext c, int id) {
+  c.go('/rooms');
+  c.push('/rooms/$id');
+}

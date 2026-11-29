@@ -1,5 +1,6 @@
 // ignore_for_file: unused_import
 import 'package:flutter/material.dart';
+import '../../core/widgets/system_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,122 +66,125 @@ class _RoomDetailState extends ConsumerState<RoomDetailScreen> {
       data: (r) {
         final top = MediaQuery.paddingOf(context).top;
         final reviews = ref.watch(roomReviewsP(r.id));
-        return Scaffold(
-          backgroundColor: C.grey100,
-          body: Column(children: [
-            Expanded(
-              child: Stack(children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    SizedBox(
-                      height: 359,
-                      child: Stack(children: [
-                        Positioned.fill(child: RoomImage(r.foto, radius: const BorderRadius.vertical(bottom: Radius.circular(32)))),
-                        if (gallery.isNotEmpty)
-                          Positioned(
-                            left: 20,
-                            right: 20,
-                            bottom: 20,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                              child: Row(children: [
-                                for (var i = 0; i < gallery.length && i < 4; i++) ...[
-                                  if (i > 0) const SizedBox(width: 8),
-                                  Expanded(
-                                    child: SizedBox(
-                                      height: 70,
-                                      child: Stack(fit: StackFit.expand, children: [
-                                        RoomImage(gallery[i], radius: BorderRadius.circular(8)),
-                                        if (i == 3 && gallery.length > 4)
-                                          Container(
-                                            decoration: BoxDecoration(color: Colors.black.withOpacity(.4), borderRadius: BorderRadius.circular(8)),
-                                            alignment: Alignment.center,
-                                            child: Text('+${gallery.length - 4}', style: T.c2s(Colors.white)),
-                                          ),
-                                      ]),
+        return SystemBarTint(
+          color: Colors.black,
+          child: Scaffold(
+            backgroundColor: C.grey100,
+            body: Column(children: [
+              Expanded(
+                child: Stack(children: [
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SizedBox(
+                        height: 359,
+                        child: Stack(children: [
+                          Positioned.fill(child: RoomImage(r.foto, radius: const BorderRadius.vertical(bottom: Radius.circular(32)))),
+                          if (gallery.isNotEmpty)
+                            Positioned(
+                              left: 20,
+                              right: 20,
+                              bottom: 20,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                                child: Row(children: [
+                                  for (var i = 0; i < gallery.length && i < 4; i++) ...[
+                                    if (i > 0) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 70,
+                                        child: Stack(fit: StackFit.expand, children: [
+                                          RoomImage(gallery[i], radius: BorderRadius.circular(8)),
+                                          if (i == 3 && gallery.length > 4)
+                                            Container(
+                                              decoration: BoxDecoration(color: Colors.black.withOpacity(.4), borderRadius: BorderRadius.circular(8)),
+                                              alignment: Alignment.center,
+                                              child: Text('+${gallery.length - 4}', style: T.c2s(Colors.white)),
+                                            ),
+                                        ]),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ]),
+                              ),
+                            ),
+                        ]),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                            Flexible(child: Text(r.departemen ?? '', style: T.c3(C.primary500))),
+                            Row(children: [
+                              const AppIcon('star', size: 20, color: C.secondary300, filled: true),
+                              const SizedBox(width: 8),
+                              Text('${r.ratingRata.toStringAsFixed(1)} (${r.jumlahUlasan} Reviews)', style: T.c2()),
+                            ]),
+                          ]),
+                          const SizedBox(height: 16),
+                          Text(r.nama, style: T.h5()),
+                          const SizedBox(height: 4),
+                          Row(children: [
+                            Expanded(
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                const Padding(padding: EdgeInsets.only(top: 3), child: AppIcon('map-pin', size: 12)),
+                                const SizedBox(width: 4),
+                                Expanded(child: Text(r.alamat ?? r.lokasi ?? '-', style: T.b3().copyWith(fontSize: 12, height: 18 / 12))),
                               ]),
                             ),
-                          ),
-                      ]),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Flexible(child: Text(r.departemen ?? '', style: T.c3(C.primary500))),
-                          Row(children: [
-                            const AppIcon('star', size: 20, color: C.secondary300, filled: true),
-                            const SizedBox(width: 8),
-                            Text('${r.ratingRata.toStringAsFixed(1)} (${r.jumlahUlasan} Reviews)', style: T.c2()),
+                            const SizedBox(width: 12),
+                            GestureDetector(
+                              onTap: () => _directions(r),
+                              child: Container(width: 40, height: 40, decoration: const BoxDecoration(color: C.primary900, shape: BoxShape.circle), child: const Center(child: AppIcon('navigation', size: 20, color: Colors.white))),
+                            ),
                           ]),
-                        ]),
-                        const SizedBox(height: 16),
-                        Text(r.nama, style: T.h5()),
-                        const SizedBox(height: 4),
-                        Row(children: [
-                          Expanded(
-                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              const Padding(padding: EdgeInsets.only(top: 3), child: AppIcon('map-pin', size: 12)),
-                              const SizedBox(width: 4),
-                              Expanded(child: Text(r.alamat ?? r.lokasi ?? '-', style: T.b3().copyWith(fontSize: 12, height: 18 / 12))),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(color: r.tersediaSekarang ? C.success50 : C.danger50, borderRadius: BorderRadius.circular(999)),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              Container(width: 6, height: 6, decoration: BoxDecoration(color: r.tersediaSekarang ? C.success500 : C.danger500, shape: BoxShape.circle)),
+                              const SizedBox(width: 6),
+                              Text(r.tersediaSekarang ? 'Now Available' : 'Not Available Now', style: T.c2(r.tersediaSekarang ? C.success500 : C.danger500)),
                             ]),
                           ),
-                          const SizedBox(width: 12),
-                          GestureDetector(
-                            onTap: () => _directions(r),
-                            child: Container(width: 40, height: 40, decoration: const BoxDecoration(color: C.primary900, shape: BoxShape.circle), child: const Center(child: AppIcon('navigation', size: 20, color: Colors.white))),
-                          ),
                         ]),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          decoration: BoxDecoration(color: r.tersediaSekarang ? C.success50 : C.danger50, borderRadius: BorderRadius.circular(999)),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Container(width: 6, height: 6, decoration: BoxDecoration(color: r.tersediaSekarang ? C.success500 : C.danger500, shape: BoxShape.circle)),
-                            const SizedBox(width: 6),
-                            Text(r.tersediaSekarang ? 'Now Available' : 'Not Available Now', style: T.c2(r.tersediaSekarang ? C.success500 : C.danger500)),
-                          ]),
-                        ),
-                      ]),
-                    ),
-                    const SizedBox(height: 20),
-                    Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: LineTabs(items: const ['About', 'Reviews'], active: _tab, onTap: (i) => setState(() => _tab = i))),
-                    const SizedBox(height: 16),
-                    if (_tab == 0) _about(r) else _reviews(reviews, r),
-                  ]),
-                ),
-                // Tombol back & share melayang (sticky)
-                Positioned(
-                  top: top + 9,
-                  left: 24,
-                  right: 24,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    _roundBtn('arrow-left', () => goBack(context, '/rooms')),
-                    _roundBtn('share-2', () async {
-                      await Clipboard.setData(ClipboardData(text: 'roomaster://rooms/${r.id}  (${r.nama})'));
-                      if (context.mounted) showSnack(context, 'Tautan ruangan disalin.');
-                    }),
-                  ]),
-                ),
-              ]),
-            ),
-            BookBar(
-              onBook: () => context.push('/rooms/${r.id}/book'),
-              favorite: r.favorite,
-              enabled: r.status == 'available',
-              onFavorite: () async {
-                await ref.read(roomRepoP).setFavorite(r.id, !r.favorite);
-                ref.invalidate(roomP(r.id));
-                ref.invalidate(roomsP);
-              },
-            ),
-          ]),
-        );
+                      ),
+                      const SizedBox(height: 20),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: LineTabs(items: const ['About', 'Reviews'], active: _tab, onTap: (i) => setState(() => _tab = i))),
+                      const SizedBox(height: 16),
+                      if (_tab == 0) _about(r) else _reviews(reviews, r),
+                    ]),
+                  ),
+                  // Tombol back & share melayang (sticky)
+                  Positioned(
+                    top: top + 9,
+                    left: 24,
+                    right: 24,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      _roundBtn('arrow-left', () => goBack(context, '/rooms')),
+                      _roundBtn('share-2', () async {
+                        await Clipboard.setData(ClipboardData(text: 'roomaster://rooms/${r.id}  (${r.nama})'));
+                        if (context.mounted) showSnack(context, 'Tautan ruangan disalin.');
+                      }),
+                    ]),
+                  ),
+                ]),
+              ),
+              BookBar(
+                onBook: () => context.push('/rooms/${r.id}/book'),
+                favorite: r.favorite,
+                enabled: r.status == 'available',
+                onFavorite: () async {
+                  await ref.read(roomRepoP).setFavorite(r.id, !r.favorite);
+                  ref.invalidate(roomP(r.id));
+                  ref.invalidate(roomsP);
+                },
+              ),
+            ]),
+  
+        ));
       },
     );
   }

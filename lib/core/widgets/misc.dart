@@ -300,12 +300,18 @@ class ActivityTimeline extends StatelessWidget {
 class SuccessBadge extends StatelessWidget {
   const SuccessBadge({super.key});
   @override
-  Widget build(BuildContext context) => Container(
-        width: 128,
-        height: 128,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(color: C.success500, shape: BoxShape.circle),
-        child: const AppIcon('check', size: 72, color: Colors.white, stroke: 3.2),
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 550),
+        curve: Curves.elasticOut,
+        builder: (_, v, child) => Transform.scale(scale: v, child: child),
+        child: Container(
+          width: 128,
+          height: 128,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: C.success500, shape: BoxShape.circle),
+          child: const AppIcon('check', size: 72, color: Colors.white, stroke: 3.2),
+        ),
       );
 }
 

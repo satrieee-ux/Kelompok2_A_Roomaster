@@ -34,7 +34,7 @@ class RoomasterNavBar extends StatelessWidget {
             child: InkWell(
               onTap: () => onSelect(it.$1),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                AppIcon(it.$3, color: active == it.$1 ? C.grey900 : C.grey400, stroke: active == it.$1 ? 2.25 : 1.75),
+                AnimatedScale(scale: active == it.$1 ? 1.12 : 1.0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut, child: AppIcon(it.$3, color: active == it.$1 ? C.grey900 : C.grey400, stroke: active == it.$1 ? 2.25 : 1.75)),
                 const SizedBox(height: 4),
                 Text(it.$2, style: T.c3(active == it.$1 ? C.grey900 : C.grey400)),
               ]),
@@ -278,7 +278,7 @@ class StaffNavBar extends StatelessWidget {
             child: InkWell(
               onTap: () => onSelect(it.key),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                AppIcon(it.icon, color: active == it.key ? C.grey900 : C.grey400, stroke: active == it.key ? 2.25 : 1.75),
+                AnimatedScale(scale: active == it.key ? 1.12 : 1.0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut, child: AppIcon(it.icon, color: active == it.key ? C.grey900 : C.grey400, stroke: active == it.key ? 2.25 : 1.75)),
                 const SizedBox(height: 4),
                 Text(it.label, style: T.c3(active == it.key ? C.grey900 : C.grey400)),
               ]),

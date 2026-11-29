@@ -23,7 +23,7 @@ Widget roomCardFor(BuildContext context, WidgetRef ref, Room r, {bool large = fa
       favorite: r.favorite,
       large: large,
       onOpen: () => context.push('/rooms/${r.id}'),
-      onBook: () => context.push('/rooms/${r.id}/book'),
+      onBook: () => context.push('/rooms/${r.id}'),
       onFavorite: () => toggleFavorite(ref, r),
     );
 

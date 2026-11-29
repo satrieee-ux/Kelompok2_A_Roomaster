@@ -1,6 +1,7 @@
 // ignore_for_file: unused_import
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../core/widgets/system_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +17,9 @@ class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return SystemBarTint(
+      color: C.primary900,
+      child: Scaffold(
       backgroundColor: C.grey50,
       body: Container(
         width: double.infinity,
@@ -45,6 +48,6 @@ class SplashScreen extends StatelessWidget {
           }),
         ),
       ),
-    );
+    ));
   }
 }

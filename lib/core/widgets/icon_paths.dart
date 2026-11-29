@@ -73,4 +73,34 @@ const Map<String, String> kIconPaths = {
   'sparkles': r'''<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>''',
   'lock': r'''<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>''',
   'chevron-up': r'''<path d="m18 15-6-6-6 6"/>''',
+  'mic': r'''<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>''',
+  'speaker': r'''<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6h.01"/><circle cx="12" cy="14" r="4"/><path d="M12 14h.01"/>''',
+  'presentation': r'''<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>''',
+  'video': r'''<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>''',
 };
+
+/// Pilih ikon fasilitas yang pasti ada: pakai ikon dari database bila dikenal,
+/// bila tidak (atau hanya 'check') tebak dari nama fasilitas.
+String resolveFacilityIcon(String nama, String ikon) {
+  if (ikon != 'check' && kIconPaths.containsKey(ikon)) return ikon;
+  final n = nama.toLowerCase();
+  const rules = <(List<String>, String)>[
+    (['wifi', 'wi-fi', 'internet'], 'wifi'),
+    (['ac', 'pendingin', 'air con'], 'air-vent'),
+    (['proyektor', 'projector'], 'projector'),
+    (['layar', 'screen', 'papan'], 'presentation'),
+    (['sound', 'speaker', 'audio'], 'speaker'),
+    (['mikrofon', 'microphone', 'mic'], 'mic'),
+    (['kursi', 'chair', 'sofa'], 'armchair'),
+    (['cctv', 'kamera', 'camera'], 'video'),
+    (['listrik', 'colokan', 'stop kontak', 'power', 'charger'], 'zap'),
+    (['orang', 'kapasitas'], 'users'),
+  ];
+  final words = n.split(RegExp(r'[^a-z0-9-]+'));
+  for (final r in rules) {
+    for (final k in r.$1) {
+      if (k.length <= 2 ? words.contains(k) : n.contains(k)) return r.$2;
+    }
+  }
+  return 'check';
+}

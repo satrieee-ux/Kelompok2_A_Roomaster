@@ -76,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
                         child: Center(child: AppIcon(q.$2, size: 36, stroke: 1.5, color: C.primary500)),
                       ),
                       const SizedBox(height: 10),
-                      Text(q.$1, style: T.b4(C.grey800).copyWith(fontWeight: FontWeight.w500), maxLines: 1),
+                      SizedBox(height: 36, child: Align(alignment: Alignment.topCenter, child: Text(q.$1, textAlign: TextAlign.center, style: T.b4(C.grey800).copyWith(fontWeight: FontWeight.w500, height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis))),
                     ]),
                   ),
                 ),

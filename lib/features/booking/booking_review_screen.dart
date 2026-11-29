@@ -62,7 +62,7 @@ class _ReviewState extends ConsumerState<BookingReviewScreen> {
     try {
       await ref.read(bookingRepoP).cancel(widget.id);
       refreshAll(ref);
-      if (mounted) context.go('/rooms/${b.idRuangan}');
+      if (mounted) openRoom(context, b.idRuangan);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));
     }
@@ -78,7 +78,7 @@ class _ReviewState extends ConsumerState<BookingReviewScreen> {
         final room = ref.watch(roomP(b.idRuangan)).valueOrNull;
         final docs = ref.watch(bookingDocsP(b.id)).valueOrNull ?? const <BookingDoc>[];
         return PageShell(
-          header: TopAppBar(title: 'Booking', onBack: () => goBack(context), endIcon: 'x', onEnd: () => context.go('/rooms/${b.idRuangan}')),
+          header: TopAppBar(title: 'Booking', onBack: () => goBack(context), endIcon: 'x', onEnd: () => openRoom(context, b.idRuangan)),
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const BookingStepper(step: 3),

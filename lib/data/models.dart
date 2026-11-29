@@ -1,3 +1,5 @@
+import '../core/widgets/icon_paths.dart';
+
 /// Model data ringan: dipetakan langsung dari baris view/tabel Supabase.
 DateTime? _dt(dynamic v) => v == null ? null : DateTime.parse(v as String);
 int _int(dynamic v) => v == null ? 0 : (v as num).toInt();
@@ -41,7 +43,7 @@ class Profile {
 }
 
 class Facility {
-  const Facility(this.nama, this.ikon);
+  Facility(this.nama, String ikon) : ikon = resolveFacilityIcon(nama, ikon);
   final String nama, ikon;
 }
 

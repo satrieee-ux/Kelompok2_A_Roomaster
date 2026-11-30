@@ -223,9 +223,9 @@ class SocialLogin extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            social('Google', const AppIcon('globe', size: 20)),
+            social('Google', SvgPicture.asset('assets/images/google.svg', width: 20, height: 20)),
             const SizedBox(width: 8),
-            social('Apple', const AppIcon('user', size: 20)),
+            social('Apple', SvgPicture.asset('assets/images/apple.svg', width: 20, height: 20)),
           ],
         ),
       ],

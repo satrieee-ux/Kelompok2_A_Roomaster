@@ -29,6 +29,7 @@ class DamageReportScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(reportP(id));
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(reportP(id))))),
       data: (r) {
@@ -149,7 +150,7 @@ class DamageReportScreen extends ConsumerWidget {
       }),
     );
     if (done == true) {
-      refreshAll(ref);
+      refreshReports(ref);
       ref.invalidate(reportP(r.id));
       ref.invalidate(reportUpdatesP(r.id));
       if (context.mounted) context.go('/sarpras/updated');

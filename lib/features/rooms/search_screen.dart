@@ -105,6 +105,7 @@ class _SearchState extends ConsumerState<SearchScreen> {
       ),
       padding: const EdgeInsets.only(top: 20, bottom: 20),
       child: roomsAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(roomsP)),
         data: (all) {

@@ -51,6 +51,7 @@ class SarprasDashboardScreen extends ConsumerWidget {
       },
       bottom: StaffNavBar(items: StaffNavBar.sarpras, active: 'dashboard', onSelect: (k) => goSarprasNav(context, k)),
       child: async.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(sarprasReportsP)),
         data: (all) {

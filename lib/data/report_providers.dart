@@ -8,7 +8,7 @@ import 'report_repo.dart';
 final reportRepoP = Provider((_) => ReportRepo());
 
 final myReportsP = FutureProvider<List<Report>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(reportRepoP).mine();
 });
 
@@ -19,11 +19,11 @@ final reportMediaP = FutureProvider.family<List<ReportMedia>, int>((ref, id) => 
 final reportUpdatesP = FutureProvider.family<List<ReportUpdate>, int>((ref, id) => ref.read(reportRepoP).updates(id));
 
 final sarprasReportsP = FutureProvider<List<Report>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(reportRepoP).all();
 });
 
 final resolvedWeekP = FutureProvider<int>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(reportRepoP).resolvedThisWeek();
 });

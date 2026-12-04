@@ -24,6 +24,7 @@ class RoleGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(profileP);
     return p.when(
+      skipLoadingOnReload: true,
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(profileP)))),
       data: (profile) {

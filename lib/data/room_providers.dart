@@ -8,7 +8,7 @@ import 'room_repo.dart';
 final roomRepoP = Provider((_) => RoomRepo());
 
 final roomsP = FutureProvider<List<Room>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(roomRepoP).all();
 });
 

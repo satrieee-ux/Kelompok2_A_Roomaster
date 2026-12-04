@@ -80,6 +80,7 @@ class _HistState extends ConsumerState<SarprasHistoryScreen> {
       onRefresh: () async => ref.invalidate(sarprasReportsP),
       bottom: StaffNavBar(items: StaffNavBar.sarpras, active: 'history', onSelect: (k) => goSarprasNav(context, k)),
       child: async.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(sarprasReportsP)),
         data: (all) {

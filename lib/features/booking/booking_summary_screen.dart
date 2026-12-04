@@ -61,6 +61,7 @@ class BookingSummaryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(bookingP(id));
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(bookingP(id))))),
       data: (b) {
@@ -93,7 +94,7 @@ class BookingSummaryScreen extends ConsumerWidget {
               if (!ok) return;
               try {
                 await ref.read(bookingRepoP).cancel(b.id);
-                refreshAll(ref);
+                refreshBookings(ref, rooms: true);
                 ref.invalidate(bookingP(id));
               } catch (e) {
                 if (context.mounted) showSnack(context, friendlyError(e));

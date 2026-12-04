@@ -59,6 +59,7 @@ class _HistoryState extends ConsumerState<ReportHistoryScreen> {
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
       onRefresh: () async => ref.invalidate(myReportsP),
       child: async.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(myReportsP)),
         data: (all) {

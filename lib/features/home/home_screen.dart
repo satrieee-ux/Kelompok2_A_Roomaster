@@ -48,6 +48,7 @@ class HomeScreen extends ConsumerWidget {
             SectionHeader('Upcoming Bookings', onSeeAll: () => context.go('/bookings')),
             const SizedBox(height: 12),
             up.when(
+              skipLoadingOnReload: true,
               loading: () => const LoadingBox(height: 156),
               error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(upcomingP)),
               data: (b) => b == null ? const EmptyText('No upcoming bookings yet.') : _upcomingCard(context, ref, b),
@@ -85,6 +86,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         rooms.when(
+          skipLoadingOnReload: true,
           loading: () => const LoadingBox(),
           error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(roomsP)),
           data: (all) {

@@ -113,6 +113,7 @@ class _ChatListState extends ConsumerState<ChatListScreen> {
         ),
         const SizedBox(height: 32),
         async.when(
+          skipLoadingOnReload: true,
           loading: () => const LoadingBox(),
           error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(conversationsP)),
           data: (all) {

@@ -78,7 +78,7 @@ class _ReportFormState extends ConsumerState<ReportFormScreen> {
         await repo.addMedia(id, _files);
         _files.clear();
       }
-      refreshAll(ref);
+      refreshReports(ref);
       return true;
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));

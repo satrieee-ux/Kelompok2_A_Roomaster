@@ -8,12 +8,12 @@ import 'notif_repo.dart';
 final notifRepoP = Provider((_) => NotifRepo());
 
 final notifsP = FutureProvider<List<AppNotif>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(notifRepoP).list();
 });
 
 /// Badge ikon bel/chat. Di-refresh lewat invalidate saat membuka layar.
 final unreadNotifP = FutureProvider<int>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(notifRepoP).unread();
 });

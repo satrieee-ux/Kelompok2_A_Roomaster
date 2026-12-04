@@ -46,7 +46,7 @@ class _ReviewState extends ConsumerState<BookingReviewScreen> {
     setState(() => _busy = true);
     try {
       await ref.read(bookingRepoP).submit(widget.id);
-      refreshAll(ref);
+      refreshBookings(ref, rooms: true);
       ref.invalidate(bookingP(widget.id));
       if (mounted) context.go('/booking/${widget.id}/berhasil');
     } catch (e) {
@@ -61,7 +61,7 @@ class _ReviewState extends ConsumerState<BookingReviewScreen> {
     if (!ok || !mounted) return;
     try {
       await ref.read(bookingRepoP).cancel(widget.id);
-      refreshAll(ref);
+      refreshBookings(ref, rooms: true);
       if (mounted) openRoom(context, b.idRuangan);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));
@@ -72,6 +72,7 @@ class _ReviewState extends ConsumerState<BookingReviewScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(bookingP(widget.id));
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(bookingP(widget.id))))),
       data: (b) {

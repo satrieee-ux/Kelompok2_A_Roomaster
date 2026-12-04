@@ -50,7 +50,7 @@ class _CheckOutState extends ConsumerState<CheckOutScreen> with MediaPicking {
     setState(() => _busy = true);
     try {
       await ref.read(bookingRepoP).checkOut(widget.id, _notes.text.trim(), _checked.toList(), files);
-      refreshAll(ref);
+      refreshBookings(ref, rooms: true);
       ref.invalidate(bookingP(widget.id));
       if (mounted) context.go('/checkout/${widget.id}/success');
     } catch (e) {

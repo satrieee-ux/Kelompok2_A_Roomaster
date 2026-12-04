@@ -61,6 +61,7 @@ class _RoomDetailState extends ConsumerState<RoomDetailScreen> {
     final async = ref.watch(roomP(widget.id));
     final gallery = ref.watch(roomGalleryP(widget.id)).valueOrNull ?? const <String>[];
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(roomP(widget.id))))),
       data: (r) {
@@ -239,6 +240,7 @@ class _RoomDetailState extends ConsumerState<RoomDetailScreen> {
 
   Widget _reviews(AsyncValue<List<Review>> async, Room r) {
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => const LoadingBox(),
       error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(roomReviewsP(r.id))),
       data: (list) {

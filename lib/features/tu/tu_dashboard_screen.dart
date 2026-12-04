@@ -60,6 +60,7 @@ class _TuDashState extends ConsumerState<TuDashboardScreen> {
       onRefresh: () async => ref.invalidate(tuBookingsP),
       bottom: StaffNavBar(items: StaffNavBar.tu, active: 'dashboard', onSelect: (k) => goTuNav(context, k)),
       child: async.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(tuBookingsP)),
         data: (all) {

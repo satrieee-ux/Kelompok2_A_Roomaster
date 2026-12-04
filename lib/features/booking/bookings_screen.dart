@@ -73,6 +73,7 @@ class _BookingsState extends ConsumerState<BookingsScreen> {
       onRefresh: () async => ref.invalidate(myBookingsP),
       bottom: RoomasterNavBar(active: 'scheduled', onSelect: (k) => goStudentNav(context, k)),
       child: async.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(myBookingsP)),
         data: (all) {

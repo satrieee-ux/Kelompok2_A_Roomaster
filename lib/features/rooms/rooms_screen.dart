@@ -53,6 +53,7 @@ class _RoomsState extends ConsumerState<RoomsScreen> {
       onRefresh: () async => ref.invalidate(roomsP),
       bottom: RoomasterNavBar(active: 'rooms', onSelect: (k) => goStudentNav(context, k)),
       child: roomsAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(roomsP)),
         data: (all) {

@@ -54,6 +54,7 @@ class _RatingsState extends ConsumerState<TuRatingsScreen> {
       },
       bottom: StaffNavBar(items: StaffNavBar.tu, active: 'ratings', onSelect: (k) => goTuNav(context, k)),
       child: reviewsAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const LoadingBox(),
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(allReviewsP)),
         data: (all) {

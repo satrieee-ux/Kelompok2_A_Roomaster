@@ -44,7 +44,7 @@ class _CheckInState extends ConsumerState<CheckInScreen> with MediaPicking {
     setState(() => _busy = true);
     try {
       await ref.read(bookingRepoP).checkIn(widget.id, _notes.text.trim(), files);
-      refreshAll(ref);
+      refreshBookings(ref, rooms: true);
       ref.invalidate(bookingP(widget.id));
       if (mounted) context.go('/checkin/${widget.id}/success');
     } catch (e) {

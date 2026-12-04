@@ -8,9 +8,16 @@ final authRepoP = Provider((_) => AuthRepo());
 
 final authStateP = StreamProvider<AuthState>((_) => Supabase.instance.client.auth.onAuthStateChange);
 
+/// ID pengguna saat ini. Provider hanya memberi tahu pendengar bila nilainya berubah,
+/// jadi event auth lain (token refresh, dsb.) tidak memicu pengambilan ulang data.
+final userIdP = Provider<String?>((ref) {
+  ref.watch(authStateP);
+  return Supabase.instance.client.auth.currentUser?.id;
+});
+
 /// Profil pengguna login; null bila belum login.
 final profileP = FutureProvider<Profile?>((ref) async {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(authRepoP).profile();
 });
 

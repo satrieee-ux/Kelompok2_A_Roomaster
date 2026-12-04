@@ -23,16 +23,23 @@ class RoomImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final ph = Container(width: width, height: height, color: C.grey200, child: const Center(child: AppIcon('image', color: C.grey400)));
     Widget img;
+    // Ukuran yang diminta ke server dan didekode: sesuai lebar tampil x pixel ratio,
+    // dibulatkan ke kelipatan 100 supaya URL yang sama dipakai ulang dari cache.
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final target = width != null && width!.isFinite ? width! * dpr : 800.0;
+    final px = ((target.clamp(200.0, 1200.0) / 100).ceil() * 100);
     if (path == null || path!.isEmpty) {
       img = ph;
     } else if (StorageUrls.isAsset(path)) {
       img = Image.asset('assets/${StorageUrls.assetPath(path!)}', width: width, height: height, fit: fit);
     } else {
       img = Image.network(
-        StorageUrls.publicUrl('ruangan', path!),
+        StorageUrls.publicUrl('ruangan', path!, width: px),
         width: width,
         height: height,
         fit: fit,
+        cacheWidth: px,
+        gaplessPlayback: true,
         errorBuilder: (_, __, ___) => ph,
       );
     }
@@ -81,10 +88,12 @@ class UserAvatar extends StatelessWidget {
     Widget inner;
     if (path != null && path!.isNotEmpty) {
       inner = Image.network(
-        StorageUrls.publicUrl('profil', path!),
+        StorageUrls.publicUrl('profil', path!, width: 200),
         width: size,
         height: size,
         fit: BoxFit.cover,
+        cacheWidth: 200,
+        gaplessPlayback: true,
         errorBuilder: (_, __, ___) => _fallback(),
       );
     } else {

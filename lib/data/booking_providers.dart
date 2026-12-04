@@ -8,14 +8,14 @@ import 'booking_repo.dart';
 final bookingRepoP = Provider((_) => BookingRepo());
 
 final myBookingsP = FutureProvider<List<Booking>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(bookingRepoP).mine();
 });
 
 final bookingP = FutureProvider.family<Booking, int>((ref, id) => ref.read(bookingRepoP).byId(id));
 
 final upcomingP = FutureProvider<Booking?>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(bookingRepoP).upcoming();
 });
 
@@ -25,6 +25,6 @@ final bookingHistoryP = FutureProvider.family<List<Map<String, dynamic>>, int>((
 
 /// TU: antrean peminjaman semua status yang relevan (disaring di klien menurut tab).
 final tuBookingsP = FutureProvider<List<Booking>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(bookingRepoP).queue(['pending', 'revisi', 'disetujui', 'berlangsung', 'selesai', 'ditolak']);
 });

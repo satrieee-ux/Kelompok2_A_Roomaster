@@ -105,7 +105,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
     if (_bookingId != null) {
       try {
         await ref.read(bookingRepoP).cancel(_bookingId!);
-        refreshAll(ref);
+        refreshBookings(ref);
       } catch (_) {}
     }
     if (mounted) openRoom(context, widget.roomId);
@@ -130,7 +130,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
             selesai: hh(_time!.endHour),
           );
       _bookingId = id;
-      refreshAll(ref);
+      refreshBookings(ref);
       if (!mounted) return;
       if (widget.bookingId != null) {
         context.pop(); // kembali ke layar dokumen yang sama

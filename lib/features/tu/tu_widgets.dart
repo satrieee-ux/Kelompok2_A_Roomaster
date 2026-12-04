@@ -62,7 +62,7 @@ class TuQueueCard extends StatelessWidget {
 Future<void> tuDoReview(BuildContext context, WidgetRef ref, Booking b, String aksi, String? catatan) async {
   try {
     await ref.read(bookingRepoP).tinjau(b.id, aksi, catatan);
-    refreshAll(ref);
+    refreshBookings(ref, rooms: true);
     ref.invalidate(bookingP(b.id));
     if (context.mounted) context.go('/tu/result/${aksi == 'setujui' ? 'approved' : (aksi == 'revisi' ? 'revised' : 'rejected')}?code=${b.kode}');
   } catch (e) {

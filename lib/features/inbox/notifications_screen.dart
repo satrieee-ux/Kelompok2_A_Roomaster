@@ -55,6 +55,7 @@ class _NotifState extends ConsumerState<NotificationsScreen> {
     final role = ref.watch(profileP).valueOrNull?.peran ?? 'mahasiswa';
     final async = ref.watch(notifsP);
     final body = async.when(
+      skipLoadingOnReload: true,
       loading: () => const LoadingBox(),
       error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(notifsP)),
       data: (all) {
@@ -177,7 +178,7 @@ class _NotifState extends ConsumerState<NotificationsScreen> {
             if (!ok) return;
             try {
               await ref.read(bookingRepoP).cancel(b);
-              refreshAll(ref);
+              refreshBookings(ref, rooms: true);
             } catch (e) {
               if (mounted) showSnack(context, friendlyError(e));
             }

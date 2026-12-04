@@ -10,8 +10,19 @@ class StorageUrls {
   static bool isAsset(String? p) => p != null && p.startsWith('asset:');
   static String assetPath(String p) => p.substring(6);
 
-  /// Bucket publik (profil, ruangan).
-  static String publicUrl(String bucket, String path) => _c.storage.from(bucket).getPublicUrl(path);
+  /// Aktifkan dengan --dart-define=IMG_TRANSFORM=true bila plan Supabase mendukung
+  /// Image Transformations (plan berbayar). Bila mati, URL asli dipakai apa adanya.
+  static const bool transformOn = bool.fromEnvironment('IMG_TRANSFORM');
+
+  /// Bucket publik (profil, ruangan). [width] (piksel) meminta versi lebih kecil
+  /// dari server bila transformasi aktif.
+  static String publicUrl(String bucket, String path, {int? width}) {
+    final s = _c.storage.from(bucket);
+    if (transformOn && width != null) {
+      return s.getPublicUrl(path, transform: TransformOptions(width: width, quality: 75));
+    }
+    return s.getPublicUrl(path);
+  }
 
   /// Bucket privat (dokumen, kondisi, laporan, chat). URL ditembolok ~50 menit.
   static Future<String> signedUrl(String bucket, String path) async {

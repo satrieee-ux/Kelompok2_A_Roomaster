@@ -42,6 +42,7 @@ class ProfileScreen extends ConsumerWidget {
     final async = ref.watch(profileP);
     final stats = ref.watch(profileStatsP).valueOrNull ?? const <String, int>{};
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(profileP)))),
       data: (p) {

@@ -8,11 +8,11 @@ import 'chat_repo.dart';
 final chatRepoP = Provider((_) => ChatRepo());
 
 final conversationsP = FutureProvider<List<Conversation>>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(chatRepoP).list();
 });
 
 final unreadChatP = FutureProvider<int>((ref) {
-  ref.watch(authStateP);
+  ref.watch(userIdP);
   return ref.read(chatRepoP).unread();
 });

@@ -34,7 +34,9 @@ List<IssueChip> issueChips(List<String> kategori) => [
 // ---------------------------------------------------------------------
 // Ringkasan laporan (juga dipakai Sarpras untuk bukti)
 // ---------------------------------------------------------------------
-List<TimelineItem> reportTimeline(Report r, List<ReportUpdate> updates) {
+List<TimelineItem> reportTimeline(Report r, List<ReportUpdate> rawUpdates) {
+  // urut dari lama ke baru supaya langkah aktif adalah pembaruan terakhir
+  final updates = [...rawUpdates]..sort((a, b) => a.waktu.compareTo(b.waktu));
   final items = <TimelineItem>[
     TimelineItem('check', StepMode.done, r.status == 'draft' ? 'Draft Saved' : 'Report Submitted', Fmt.ago(r.tanggal)),
   ];

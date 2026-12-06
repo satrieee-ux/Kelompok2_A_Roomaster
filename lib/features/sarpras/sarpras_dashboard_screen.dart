@@ -69,7 +69,7 @@ class SarprasDashboardScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             if (active.isEmpty) const EmptyText('No active reports. Great job!'),
             for (final r in (active..sort((a, b) => (b.tingkat == 'berat' ? 1 : 0).compareTo(a.tingkat == 'berat' ? 1 : 0))).take(3))
-              Padding(padding: const EdgeInsets.only(bottom: 16), child: SarprasReportCard(r: r, showPill: r.status != 'pending', onDetails: () => context.push('/sarpras/report/${r.id}'))),
+              Padding(padding: const EdgeInsets.only(bottom: 16), child: SarprasReportCard(r: r, showPill: true, onDetails: () => context.push('/sarpras/report/${r.id}'))),
             Center(child: AppButton('See All Reports', onPressed: () => context.go('/sarpras/history'), variant: BtnVariant.soft, size: BtnSize.tiny, iconRight: 'chevron-down')),
           ]);
         },

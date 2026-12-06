@@ -29,6 +29,12 @@ class ChatRepo {
       .order('waktu_kirim')
       .map((rows) => rows.map(Message.fromMap).toList());
 
+  /// Ambil pesan lewat query biasa (cadangan bila realtime lambat atau tertunda).
+  Future<List<Message>> messages(int conversationId) async {
+    final rows = await db.from('pesan').select().eq('id_percakapan', conversationId).order('waktu_kirim');
+    return rows.map(Message.fromMap).toList();
+  }
+
   Future<void> send(int conversationId, {String? text, PickedUpload? file}) async {
     String? path;
     if (file != null) {

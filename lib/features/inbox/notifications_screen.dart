@@ -46,6 +46,7 @@ class _NotifState extends ConsumerState<NotificationsScreen> {
       try {
         await ref.read(notifRepoP).markAllRead();
         ref.invalidate(unreadNotifP);
+        ref.invalidate(notifsP);
       } catch (_) {}
     });
   }
@@ -141,7 +142,7 @@ class _NotifState extends ConsumerState<NotificationsScreen> {
           return true;
       }
     }).toList();
-    if (list.isEmpty) return const EmptyText('Belum ada notifikasi.');
+    if (list.isEmpty) return const EmptyText('No notifications yet.');
     return Column(children: [
       for (final n in list)
         Padding(
@@ -191,7 +192,7 @@ class _NotifState extends ConsumerState<NotificationsScreen> {
 
   // ---- TU ----
   Widget _tuList(List<AppNotif> all) {
-    if (all.isEmpty) return const EmptyText('Belum ada notifikasi.');
+    if (all.isEmpty) return const EmptyText('No notifications yet.');
     final recent = all.where((n) => DateTime.now().difference(n.waktu).inHours < 48).toList();
     final past = all.where((n) => !recent.contains(n)).toList();
     final shown = _showPast ? all : (recent.isEmpty ? all.take(10).toList() : recent);
@@ -237,7 +238,7 @@ class _NotifState extends ConsumerState<NotificationsScreen> {
           return true;
       }
     }).toList();
-    if (list.isEmpty) return const EmptyText('Belum ada notifikasi.');
+    if (list.isEmpty) return const EmptyText('No notifications yet.');
     return Column(children: [
       for (final n in list)
         Padding(

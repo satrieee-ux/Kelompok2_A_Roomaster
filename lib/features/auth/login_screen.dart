@@ -35,7 +35,10 @@ class _LoginState extends ConsumerState<LoginScreen> {
       await ref.read(authRepoP).signIn(_email.text, _pass.text);
       if (mounted) context.go('/menu-utama');
     } catch (e) {
-      if (mounted) showSnack(context, friendlyError(e));
+      if (mounted) {
+        _pass.clear();
+        showSnack(context, friendlyError(e));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

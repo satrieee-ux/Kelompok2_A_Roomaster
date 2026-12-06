@@ -88,7 +88,7 @@ class _BookingsState extends ConsumerState<BookingsScreen> {
                   title: b.namaRuangan,
                   date: Fmt.dateShort(b.tanggal),
                   time: Fmt.rangeWib(b.mulai, b.selesai),
-                  department: b.departemenRuangan ?? '-',
+                  department: b.lokasi ?? b.departemenRuangan ?? '-',
                   imagePath: b.fotoRuangan,
                   status: b.uiStatus,
                   statusLabel: b.uiLabel,

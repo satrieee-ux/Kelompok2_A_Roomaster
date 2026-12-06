@@ -48,7 +48,7 @@ class RoomSection extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: RoomCardHorizontal(
                 title: r.nama,
-                department: r.departemen ?? '-',
+                department: r.lokasi ?? r.departemen ?? '-',
                 capacity: Fmt.capacityLong(r.kapasitas),
                 imagePath: r.foto,
                 favorite: r.favorite,

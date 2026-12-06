@@ -69,6 +69,7 @@ class _SearchState extends ConsumerState<SearchScreen> {
   }
 
   List<SearchChip> _chips() => [
+        if (_q.isNotEmpty) SearchChip(icon: 'search', label: _q),
         if (_date != null) SearchChip(icon: 'calendar', label: Fmt.dateShort(_date!)),
         if (_filter.minCapacity != null) SearchChip(icon: 'users', label: '${_filter.minCapacity}+'),
         if (_filter.category != null) SearchChip(label: kCategoryLabels[_filter.category] ?? _filter.category),
@@ -78,7 +79,12 @@ class _SearchState extends ConsumerState<SearchScreen> {
 
   void _chipTap(int i) {
     final chips = _chips();
-    if (chips[i].icon == 'x' && chips[i].label == null) {
+    if (chips[i].icon == 'search') {
+      setState(() {
+        _q = '';
+        _ctrl.clear();
+      });
+    } else if (chips[i].icon == 'x' && chips[i].label == null) {
       setState(() {
         _q = '';
         _ctrl.clear();

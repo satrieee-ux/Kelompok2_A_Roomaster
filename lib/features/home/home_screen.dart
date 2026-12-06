@@ -130,7 +130,7 @@ class HomeScreen extends ConsumerWidget {
       title: b.namaRuangan,
       date: dateLabel,
       time: Fmt.rangeWib(b.mulai, b.selesai),
-      department: b.departemenRuangan ?? '-',
+      department: b.lokasi ?? b.departemenRuangan ?? '-',
       imagePath: b.fotoRuangan,
       status: 'upcoming',
       statusLabel: inUse ? 'In Use' : null,

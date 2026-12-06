@@ -63,7 +63,8 @@ class RoomCardVertical extends StatelessWidget {
               _FavButton(size: large ? 28 : 24, iconSize: large ? 16 : 14, favorite: favorite, onTap: onFavorite),
             ]),
             SizedBox(height: large ? 8 : 4),
-            _meta('map-pin', department, 2),
+            // kartu kecil: sediakan tinggi 2 baris supaya tombol Book Now sejajar antar kartu
+            ConstrainedBox(constraints: BoxConstraints(minHeight: large ? 0 : 32), child: _meta('map-pin', department, 2)),
             const SizedBox(height: 0),
             _meta('users', capacity, 1),
             const SizedBox(height: 12),

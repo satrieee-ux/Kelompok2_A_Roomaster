@@ -3,6 +3,7 @@ import '../theme/colors.dart';
 import '../theme/text.dart';
 import 'app_button.dart';
 import 'app_icon.dart';
+import '../utils/format.dart';
 
 /// Dialog konfirmasi generik (Cancel Booking, Pre-Book, Check-In/Out, Save Draft, Send Report).
 Future<bool> showConfirmDialog(
@@ -66,10 +67,11 @@ Future<R?> _sheet<R>(BuildContext context, Widget Function(BuildContext) builder
     );
 
 class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({required this.title, required this.child, this.footer});
+  const _SheetFrame({required this.title, required this.child, this.footer, this.centered = false});
   final String title;
   final Widget child;
   final Widget? footer;
+  final bool centered; // judul di tengah dengan garis pemisah (sheet pemilih jam)
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).padding.bottom;
@@ -82,10 +84,12 @@ class _SheetFrame extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 16, 8),
           child: Row(children: [
-            Expanded(child: Text(title, style: T.s1())),
-            GestureDetector(onTap: () => Navigator.pop(context), child: const Padding(padding: EdgeInsets.all(8), child: AppIcon('x', size: 20))),
+            if (centered) const SizedBox(width: 36),
+            Expanded(child: Text(title, textAlign: centered ? TextAlign.center : TextAlign.start, style: centered ? T.b4() : T.s1())),
+            GestureDetector(onTap: () => Navigator.pop(context), child: Padding(padding: const EdgeInsets.all(8), child: AppIcon('x', size: 20, color: centered ? C.primary500 : null))),
           ]),
         ),
+        if (centered) const Padding(padding: EdgeInsets.symmetric(horizontal: 24), child: Divider(height: 1, color: C.grey300)),
         Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 8, 24, 16), child: child)),
         if (footer != null) Padding(padding: EdgeInsets.fromLTRB(24, 8, 24, 16 + bottom), child: footer),
       ]),
@@ -190,17 +194,20 @@ class TimeRangeResult {
   final int startHour, endHour; // endHour eksklusif
 }
 
-/// Sheet pemilih jam: jam 8-19, [booked] = jam terpakai. Memilih rentang kontinu.
+/// Sheet pemilih jam (desain "Choose Time"): jam 8-19 dibagi Morning/Afternoon/Evening,
+/// [booked] = jam terpakai. Memilih rentang kontinu; tombol Apply menampilkan rentang hasilnya.
 Future<TimeRangeResult?> showTimeSheet(
   BuildContext context, {
   required Set<int> booked,
   TimeRangeResult? initial,
+  String? roomCode,
+  DateTime? date,
   int firstHour = 8,
   int lastHour = 19,
 }) {
+  int? a = initial?.startHour;
+  int? b = initial == null ? null : initial.endHour - 1;
   return _sheet<TimeRangeResult>(context, (ctx) {
-    int? a = initial?.startHour;
-    int? b = initial == null ? null : initial.endHour - 1;
     return StatefulBuilder(builder: (ctx, set) {
       bool inRange(int h) => a != null && h >= a! && h <= (b ?? a!);
       void tap(int h) {
@@ -227,8 +234,53 @@ Future<TimeRangeResult?> showTimeSheet(
       String hh(int h) => '${h.toString().padLeft(2, '0')}:00';
       final ready = a != null;
       final end = (b ?? a ?? 0) + 1;
+
+      Widget tile(int h) {
+        final isBooked = booked.contains(h);
+        final sel = inRange(h);
+        final bg = isBooked ? C.secondary500 : (sel ? C.primary900 : C.grey200);
+        return Expanded(
+          child: GestureDetector(
+            onTap: () => tap(h),
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+              child: Text('$h:00', style: T.b1(isBooked || sel ? Colors.white : C.grey800)),
+            ),
+          ),
+        );
+      }
+
+      Widget section(String icon, String label, List<int> hours) {
+        final hs = hours.where((h) => h >= firstHour && h <= lastHour).toList();
+        if (hs.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SizedBox(height: 20),
+          Row(children: [
+            AppIcon(icon, size: 18, color: C.grey600),
+            const SizedBox(width: 8),
+            Text(label, style: T.c2(C.grey600)),
+            const SizedBox(width: 12),
+            const Expanded(child: Divider(height: 1, color: C.grey200)),
+          ]),
+          const SizedBox(height: 12),
+          for (var i = 0; i < hs.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(children: [
+                tile(hs[i]),
+                const SizedBox(width: 12),
+                if (i + 1 < hs.length) tile(hs[i + 1]) else const Expanded(child: SizedBox.shrink()),
+              ]),
+            ),
+        ]);
+      }
+
+      List<int> hoursIn(int from, int to) => [for (var h = from; h <= to; h++) h];
       return _SheetFrame(
-        title: 'Select Time',
+        title: 'Choose Time',
+        centered: true,
         footer: AppButton(
           ready ? 'Apply  ${hh(a!)} - ${hh(end)}' : 'Apply',
           expand: true,
@@ -236,39 +288,19 @@ Future<TimeRangeResult?> showTimeSheet(
           onPressed: ready ? () => Navigator.pop(ctx, TimeRangeResult(a!, end)) : null,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 10, runSpacing: 10, children: [
-            for (var h = firstHour; h <= lastHour; h++)
-              GestureDetector(
-                onTap: () => tap(h),
-                child: Container(
-                  width: 104,
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: booked.contains(h) ? C.grey200 : (inRange(h) ? C.primary900 : Colors.white),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: inRange(h) ? C.primary900 : C.grey300),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${hh(h)} - ${hh(h + 1)}',
-                      style: T.b4(booked.contains(h) ? C.grey500 : (inRange(h) ? Colors.white : C.grey800)).copyWith(
-                        decoration: booked.contains(h) ? TextDecoration.lineThrough : null,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ]),
-          const SizedBox(height: 16),
+          if (roomCode != null) Text(roomCode, style: T.h5()),
+          if (date != null) Text(Fmt.dateLong(date), style: T.c2(C.grey600)),
+          if (roomCode != null || date != null) const SizedBox(height: 16),
           Row(children: [
+            _legend(C.grey200, 'Available'),
+            const SizedBox(width: 16),
             _legend(C.primary900, 'Selected'),
             const SizedBox(width: 16),
-            _legend(C.grey200, 'Booked'),
-            const SizedBox(width: 16),
-            _legend(Colors.white, 'Available', border: true),
+            _legend(C.secondary500, 'Booked'),
           ]),
+          section('sunrise', 'MORNING', hoursIn(8, 11)),
+          section('sun', 'AFTERNOON', hoursIn(12, 15)),
+          section('moon', 'EVENING', hoursIn(16, 19)),
         ]),
       );
     });
@@ -280,7 +312,7 @@ Widget _legend(Color c, String t, {bool border = false}) => Row(mainAxisSize: Ma
       const SizedBox(width: 6),
       Text(t, style: T.c2()),
     ]);
-
+    
 class ReviewResult {
   const ReviewResult(this.rating, this.comment);
   final int rating;

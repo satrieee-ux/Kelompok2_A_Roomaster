@@ -88,7 +88,9 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
         }
       }
       if (!mounted) return;
-      final t = await showTimeSheet(context, booked: used, initial: _time);
+      final rooms = ref.read(roomsP).valueOrNull ?? const <Room>[];
+      final code = rooms.where((r) => r.id == widget.roomId).map((r) => r.kode).firstOrNull;
+      final t = await showTimeSheet(context, booked: used, initial: _time, roomCode: code, date: _date);
       if (t != null) setState(() => _time = t);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));

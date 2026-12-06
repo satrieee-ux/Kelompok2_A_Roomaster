@@ -79,7 +79,7 @@ class _ReviewState extends ConsumerState<BookingReviewScreen> {
         final room = ref.watch(roomP(b.idRuangan)).valueOrNull;
         final docs = ref.watch(bookingDocsP(b.id)).valueOrNull ?? const <BookingDoc>[];
         return PageShell(
-          header: TopAppBar(title: 'Booking', onBack: () => goBack(context), endIcon: 'x', onEnd: () => openRoom(context, b.idRuangan)),
+          header: TopAppBar(title: 'Booking', onBack: () => goBack(context), endIcon: 'x', onEnd: () => context.go('/bookings')),
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const BookingStepper(step: 3),

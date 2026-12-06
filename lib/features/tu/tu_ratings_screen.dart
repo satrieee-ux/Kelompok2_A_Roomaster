@@ -111,7 +111,7 @@ class _RatingsState extends ConsumerState<TuRatingsScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          SizedBox(width: 34, child: Text(total == 0 ? '0%' : '${(cnt(n) * 100 / total).round()}%', textAlign: TextAlign.right, style: T.c1())),
+                          SizedBox(width: 44, child: Text(total == 0 ? '0%' : '${(cnt(n) * 100 / total).round()}%', textAlign: TextAlign.right, softWrap: false, style: T.c1())),
                         ]),
                       ),
                   ]),

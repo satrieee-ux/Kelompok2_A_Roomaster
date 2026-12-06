@@ -224,12 +224,15 @@ class BookingStepper extends StatelessWidget {
                 child: Text('${i + 1}', style: T.b2(i + 1 == step ? Colors.white : C.grey600)),
               ),
               const SizedBox(height: 8),
-              Text(
-                _labels[i],
-                maxLines: 1,
-                style: i + 1 == step
-                    ? T.b4(C.grey800)
-                    : (i + 1 < step ? T.b3m(C.grey600) : T.b3(C.grey500)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _labels[i],
+                  maxLines: 1,
+                  style: i + 1 == step
+                      ? T.b4(C.grey800)
+                      : (i + 1 < step ? T.b3m(C.grey600) : T.b3(C.grey500)),
+                ),
               ),
             ]),
           ),
@@ -388,7 +391,12 @@ String friendlyError(Object e) {
 void showSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 5),
+      // di atas bar bawah yang menempel (action bar / navbar)
+      margin: const EdgeInsets.fromLTRB(24, 0, 24, 104),
+    ));
 }
 
 /// Pembaca byte file yang dipilih (gambar/berkas).

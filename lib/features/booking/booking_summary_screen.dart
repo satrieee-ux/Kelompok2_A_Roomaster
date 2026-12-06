@@ -148,7 +148,7 @@ class BookingSummaryScreen extends ConsumerWidget {
                     final url = await StorageUrls.signedUrl('dokumen', d.path);
                     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
                   },
-                  child: FileCard(name: d.nama, size: '${Fmt.fileSize(d.ukuran)} • Upload complete'),
+                  child: FileCard(name: d.nama, size: Fmt.fileSize(d.ukuran)),
                 ),
             ]),
           ]),

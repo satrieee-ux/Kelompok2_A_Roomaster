@@ -131,6 +131,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
           );
       _bookingId = id;
       refreshBookings(ref);
+      ref.invalidate(bookingP(id));
       if (!mounted) return;
       if (widget.bookingId != null) {
         context.pop(); // kembali ke layar dokumen yang sama
@@ -148,7 +149,15 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
   @override
   Widget build(BuildContext context) {
     final rooms = ref.watch(roomsP).valueOrNull ?? const <Room>[];
-    final depts = <String>{...rooms.map((r) => r.departemen).whereType<String>(), 'Departemen Sistem Informasi', 'Departemen Teknik Informatika'}.toList()..sort();
+    String norm(String s) => s.replaceFirst(RegExp(r'^Departemen\s+', caseSensitive: false), '').trim().toLowerCase();
+    final byKey = <String, String>{};
+    for (final d in [...rooms.map((r) => r.departemen).whereType<String>(), 'Sistem Informasi', 'Teknik Informatika']) {
+      byKey.putIfAbsent(norm(d), () => d);
+    }
+    // nilai yang sudah tersimpan di draf tetap tampil, tanpa menggandakan pilihan
+    if (_dept != null) byKey.putIfAbsent(norm(_dept!), () => _dept!);
+    final depts = byKey.values.toList()..sort();
+    final deptValue = _dept == null ? null : byKey[norm(_dept!)];
     final hasTime = _time != null;
     final timeLabel = hasTime ? '${_time!.startHour.toString().padLeft(2, '0')}:00 - ${_time!.endHour.toString().padLeft(2, '0')}:00' : null;
     if (widget.bookingId != null && !_loaded) return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -173,7 +182,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
         const SizedBox(height: 10),
         const FieldLabel('Department'),
         const SizedBox(height: 10),
-        AppDropdown(value: _dept, items: depts, onChanged: (v) => setState(() => _dept = v), hint: 'Select department'),
+        AppDropdown(value: deptValue, items: depts, onChanged: (v) => setState(() => _dept = v), hint: 'Select department'),
         const SizedBox(height: 10),
         const FieldLabel('Date'),
         const SizedBox(height: 10),
@@ -194,7 +203,11 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Availability Status', style: T.s2().copyWith(fontWeight: FontWeight.w500)),
-                  Text('Please fill in the date above to', style: T.b3(C.grey600)),
+                  Text(
+                      _date == null
+                          ? 'Please fill in the date above to'
+                          : (_formOk ? 'Date selected. Tap below to' : 'Complete the details above to'),
+                      style: T.b3(C.grey600)),
                   GestureDetector(
                     onTap: _date == null ? _pickDate : (_formOk ? _pickTime : () => showSnack(context, 'Isi nama kegiatan, tujuan, dan departemen dulu.')),
                     child: Text('check room availability.', style: T.b4(C.primary500).copyWith(decoration: TextDecoration.underline)),

@@ -40,6 +40,18 @@ class _ChatRoomState extends ConsumerState<ChatRoomScreen> {
   Conversation? _conv;
   bool _sending = false;
   int _lastCount = 0;
+  List<Message> _fetched = const [];
+  bool _loaded = false;
+
+  Future<void> _reload() async {
+    try {
+      final l = await ref.read(chatRepoP).messages(widget.id);
+      if (mounted) setState(() {
+        _fetched = l;
+        _loaded = true;
+      });
+    } catch (_) {}
+  }
 
   @override
   void initState() {
@@ -47,6 +59,7 @@ class _ChatRoomState extends ConsumerState<ChatRoomScreen> {
     ref.read(chatRepoP).byId(widget.id).then((c) {
       if (mounted) setState(() => _conv = c);
     });
+    _reload();
     ref.read(chatRepoP).markRead(widget.id).then((_) {
       ref.invalidate(unreadChatP);
       ref.invalidate(conversationsP);
@@ -60,6 +73,7 @@ class _ChatRoomState extends ConsumerState<ChatRoomScreen> {
     try {
       await ref.read(chatRepoP).send(widget.id, text: t, file: file);
       _text.clear();
+      await _reload();
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));
     } finally {
@@ -108,9 +122,11 @@ class _ChatRoomState extends ConsumerState<ChatRoomScreen> {
       child: StreamBuilder<List<Message>>(
         stream: _stream,
         builder: (context, snap) {
-          if (snap.hasError) return Center(child: ErrorBox(snap.error!));
-          if (!snap.hasData) return const LoadingBox();
-          final msgs = snap.data!;
+          if (snap.hasError && !_loaded) return Center(child: ErrorBox(snap.error!));
+          if (!snap.hasData && !_loaded) return const LoadingBox();
+          // Gabungkan data realtime dan hasil query, buang duplikat, urut dari lama ke baru.
+          final byId = {for (final m in _fetched) m.id: m, for (final m in snap.data ?? const <Message>[]) m.id: m};
+          final msgs = byId.values.toList()..sort((a, b) => a.waktu.compareTo(b.waktu));
           if (msgs.length != _lastCount) {
             _lastCount = msgs.length;
             _toBottom();

@@ -60,7 +60,7 @@ class _DocsState extends ConsumerState<BookingDocsScreen> {
     final ktm = of('ktm_ktp'), surat = of('surat_kegiatan');
     final all = ktm != null && surat != null;
     return PageShell(
-      header: TopAppBar(title: 'Booking', onBack: () => goBack(context), endIcon: 'x', onEnd: () => b == null ? context.go('/menu-utama') : openRoom(context, b.idRuangan)),
+      header: TopAppBar(title: 'Booking', onBack: () => goBack(context), endIcon: 'x', onEnd: () => context.go(b == null ? '/menu-utama' : '/bookings')),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
       bottom: DocBar(onContinue: all ? () => context.push('/booking/${widget.id}/ringkasan') : null),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -70,7 +70,6 @@ class _DocsState extends ConsumerState<BookingDocsScreen> {
         const SizedBox(height: 2),
         Text('Please upload any required identification, permits, or supporting letters for your reservation.', style: T.b1(C.grey500)),
         const SizedBox(height: 28),
-                Text('Please upload any required identification, permits, or supporting letters for your reservation.', style: T.b1(C.grey500)),
         if (b != null && b.status == 'draft') ...[
           const SizedBox(height: 12),
           GestureDetector(

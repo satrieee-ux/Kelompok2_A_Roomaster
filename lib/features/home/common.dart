@@ -66,6 +66,7 @@ class RoleCompactHeader extends ConsumerWidget {
 
 String greeting() {
   final h = DateTime.now().hour;
+  if (h < 4) return 'Good Night';
   if (h < 11) return 'Good Morning';
   if (h < 15) return 'Good Afternoon';
   if (h < 18) return 'Good Evening';

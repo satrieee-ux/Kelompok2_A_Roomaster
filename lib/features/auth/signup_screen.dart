@@ -40,7 +40,14 @@ class _SignupState extends ConsumerState<SignupScreen> {
         return;
       }
       final nrp = email.endsWith('@student.its.ac.id') ? email.split('@').first : null;
-      final active = await ref.read(authRepoP).signUp(nama: nama, email: email, password: _pass.text, nrp: nrp);
+      final active = await ref.read(authRepoP).signUp(
+        nama: nama,
+        email: email,
+        password: _pass.text,
+        nrp: nrp,
+        noTelepon: _phone.text.trim(),
+        tanggalLahir: _birthDate,
+      );
       if (!mounted) return;
       if (active) {
         // lengkapi data profil opsional
@@ -63,7 +70,7 @@ class _SignupState extends ConsumerState<SignupScreen> {
     final d = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(2003, 1, 1), firstDate: DateTime(1950), lastDate: DateTime.now());
     if (d != null) setState(() {
       _birthDate = d;
-      _birth.text = Fmt.dateField(d);
+      _birth.text = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
     });
   }
 
@@ -81,14 +88,14 @@ class _SignupState extends ConsumerState<SignupScreen> {
         const SizedBox(height: 16),
         AppTextField(label: 'Email', controller: _email, hint: 'name@email.com', keyboardType: TextInputType.emailAddress),
         const SizedBox(height: 16),
-        AppTextField(label: 'Birth of date', controller: _birth, hint: 'DD/MM/YYYY', icon: 'calendar', readOnly: true, onTap: _pickBirth),
+        AppTextField(label: 'Birth of date', controller: _birth, hint: 'DD/MM/YYYY', icon: 'calendar', onIconTap: _pickBirth, readOnly: true, onTap: _pickBirth),
         const SizedBox(height: 16),
         AppTextField(label: 'Phone Number', controller: _phone, hint: '8xx xxxx xxxx', keyboardType: TextInputType.phone, prefix: Text('+62', style: T.b4())),
         const SizedBox(height: 16),
         AppTextField(label: 'Set Password', controller: _pass, hint: 'Min. 6 characters', obscure: true),
         const SizedBox(height: 24),
         AppButton('Sign Up', onPressed: _busy ? null : _submit, size: BtnSize.medium, expand: true, loading: _busy),
-        const SocialLogin(myits: 'Masuk dengan MyITS'),
+        const SocialLogin(myits: 'MyITS Account'),
       ]),
     );
   }

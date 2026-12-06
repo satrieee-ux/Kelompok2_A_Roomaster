@@ -17,7 +17,7 @@ import '../../data/room_providers.dart';
 /// Hasil kartu ruangan dipakai ulang di beberapa layar.
 Widget roomCardFor(BuildContext context, WidgetRef ref, Room r, {bool large = false}) => RoomCardVertical(
       title: r.nama,
-      department: r.departemen ?? '-',
+      department: r.lokasi ?? r.departemen ?? '-',
       capacity: Fmt.capacityShort(r.kapasitas),
       imagePath: r.foto,
       favorite: r.favorite,

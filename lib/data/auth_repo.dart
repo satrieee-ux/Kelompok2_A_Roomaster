@@ -13,11 +13,18 @@ class AuthRepo {
   }
 
   /// Mengembalikan true bila sesi langsung aktif (konfirmasi email dimatikan).
-  Future<bool> signUp({required String nama, required String email, required String password, String? nrp, String? peran}) async {
+  Future<bool> signUp({required String nama, required String email, required String password, String? nrp, String? peran, String? noTelepon, DateTime? tanggalLahir}) async {
     final res = await db.auth.signUp(
       email: email.trim(),
       password: password,
-      data: {'nama': nama.trim(), if (nrp != null && nrp.isNotEmpty) 'nrp': nrp, if (peran != null) 'peran': peran},
+      // no_telepon dan tanggal_lahir dibaca trigger fn_buat_profil saat profil dibuat
+      data: {
+        'nama': nama.trim(),
+        if (nrp != null && nrp.isNotEmpty) 'nrp': nrp,
+        if (peran != null) 'peran': peran,
+        if (noTelepon != null && noTelepon.isNotEmpty) 'no_telepon': noTelepon,
+        if (tanggalLahir != null) 'tanggal_lahir': Fmt.isoDate(tanggalLahir),
+      },
     );
     return res.session != null;
   }

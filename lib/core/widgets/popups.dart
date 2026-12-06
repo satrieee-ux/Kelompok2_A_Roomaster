@@ -241,18 +241,21 @@ Future<TimeRangeResult?> showTimeSheet(
               GestureDetector(
                 onTap: () => tap(h),
                 child: Container(
-                  width: 96,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  width: 104,
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: booked.contains(h) ? C.grey200 : (inRange(h) ? C.primary900 : Colors.white),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: inRange(h) ? C.primary900 : C.grey300),
                   ),
-                  child: Text(
-                    hh(h),
-                    style: T.b4(booked.contains(h) ? C.grey500 : (inRange(h) ? Colors.white : C.grey800)).copyWith(
-                      decoration: booked.contains(h) ? TextDecoration.lineThrough : null,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${hh(h)} - ${hh(h + 1)}',
+                      style: T.b4(booked.contains(h) ? C.grey500 : (inRange(h) ? Colors.white : C.grey800)).copyWith(
+                        decoration: booked.contains(h) ? TextDecoration.lineThrough : null,
+                      ),
                     ),
                   ),
                 ),
@@ -286,9 +289,11 @@ class ReviewResult {
 
 /// Sheet ulasan setelah check-out.
 Future<ReviewResult?> showReviewSheet(BuildContext context) {
+  // State di luar builder: builder sheet dipanggil ulang saat keyboard muncul,
+  // jika dideklarasikan di dalam, bintang dan teks ikut ter-reset.
+  var rating = 0;
+  final ctrl = TextEditingController();
   return _sheet<ReviewResult>(context, (ctx) {
-    var rating = 0;
-    final ctrl = TextEditingController();
     return StatefulBuilder(builder: (ctx, set) {
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),

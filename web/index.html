@@ -19,6 +19,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
+  <meta name="theme-color" content="#112A35">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,6 +42,18 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Dipanggil dari Dart (SystemBarTint) agar warna status bar mengikuti layar.
+    window.__setThemeColor = function (hex) {
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (!m) {
+        m = document.createElement('meta');
+        m.setAttribute('name', 'theme-color');
+        document.head.appendChild(m);
+      }
+      m.setAttribute('content', hex);
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

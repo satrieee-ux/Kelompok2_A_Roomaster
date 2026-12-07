@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../utils/theme_color.dart';
 
 /// Menyesuaikan status bar (warna ikon, dan theme-color di web) dengan warna bagian atas layar.
 /// Warna terang -> ikon gelap; warna gelap -> ikon terang.
@@ -28,6 +29,8 @@ class _SystemBarTintState extends State<SystemBarTint> {
     final c = widget.color;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       SystemChrome.setApplicationSwitcherDescription(ApplicationSwitcherDescription(label: 'Roomaster', primaryColor: c.toARGB32() & 0xFFFFFFFF));
+      // Di web, tulis langsung ke tag meta theme-color (pembaruan dari Flutter tidak selalu sampai).
+      setThemeColor('#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
     });
   }
 
@@ -36,7 +39,7 @@ class _SystemBarTintState extends State<SystemBarTint> {
     final darkBg = widget.color.computeLuminance() < 0.5;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: widget.color,
         statusBarIconBrightness: darkBg ? Brightness.light : Brightness.dark,
         statusBarBrightness: darkBg ? Brightness.dark : Brightness.light,
       ),

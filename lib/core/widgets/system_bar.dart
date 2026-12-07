@@ -36,7 +36,7 @@ class _SystemBarTintState extends State<SystemBarTint> {
     final darkBg = widget.color.computeLuminance() < 0.5;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: widget.color,
         statusBarIconBrightness: darkBg ? Brightness.light : Brightness.dark,
         statusBarBrightness: darkBg ? Brightness.dark : Brightness.light,
       ),

@@ -11,7 +11,7 @@ const _anon = String.fromEnvironment('SUPABASE_ANON_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('en');
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Color(0xFF112A35)));
   if (_url.isEmpty || _anon.isEmpty) {
     runApp(const MaterialApp(home: Scaffold(body: Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Set --dart-define=SUPABASE_URL=... dan --dart-define=SUPABASE_ANON_KEY=...')))))); 
     return;

@@ -56,12 +56,13 @@ class ItsAccountsScreen extends StatelessWidget {
   const ItsAccountsScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    // Akun contoh hanya tampil di mode debug (sesuai data seed).
+    // Akun contoh hanya tampil di mode debug (sesuai Supabase Authentication).
     final accounts = kDebugMode
         ? const [
             _ItsAccount('5026241065@student.its.ac.id', 'Student Account', true),
-            _ItsAccount('musaddad@sarpras.its.ac.id', 'Education Personnel Account', false),
-            _ItsAccount('azura@tu.its.ac.id', 'Education Personnel Account', false),
+            _ItsAccount('nanang@sarpras.its.ac.id', 'Education Personnel Account', false),
+            _ItsAccount('irvian@tu.its.ac.id', 'Education Personnel Account', false),
+            _ItsAccount('vindy@tu.its.ac.id', 'Education Personnel Account', false),
           ]
         : const [
             _ItsAccount('', 'Student Account (@student.its.ac.id)', true),

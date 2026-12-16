@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../app/nav.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/text.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/pick.dart';
+import '../../core/utils/storage_url.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bars.dart';
@@ -62,7 +64,11 @@ class ReportEvidenceGrid extends ConsumerWidget {
   final double height;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = (ref.watch(reportMediaP(id)).valueOrNull ?? const <ReportMedia>[]).where((m) => m.idUpdate == null).toList();
+    final async = ref.watch(reportMediaP(id));
+    if (!async.hasValue) {
+      return async.hasError ? ErrorBox(async.error!, onRetry: () => ref.invalidate(reportMediaP(id))) : LoadingBox(height: height);
+    }
+    final media = async.requireValue.where((m) => m.idUpdate == null).toList();
     if (media.isEmpty) return Text('No evidence attached.', style: T.b3(C.grey500));
     return GridView.count(
       crossAxisCount: 2,
@@ -71,7 +77,31 @@ class ReportEvidenceGrid extends ConsumerWidget {
       mainAxisSpacing: 16,
       crossAxisSpacing: 16,
       childAspectRatio: 1.15,
-      children: [for (final m in media) SignedImage(bucket: 'laporan', path: m.path, radius: BorderRadius.circular(12))],
+      children: [
+        for (final m in media)
+          if (m.tipe == 'video') _VideoTile(path: m.path) else SignedImage(bucket: 'laporan', path: m.path, radius: BorderRadius.circular(12)),
+      ],
     );
   }
+}
+
+/// Bukti video: dibuka di pemutar luar karena Image.network tidak bisa memuatnya.
+class _VideoTile extends StatelessWidget {
+  const _VideoTile({required this.path});
+  final String path;
+
+  Future<void> _open(BuildContext context) async {
+    var ok = false;
+    try {
+      final url = await StorageUrls.signedUrl('laporan', path);
+      ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok && context.mounted) showSnack(context, 'Video unavailable.');
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () => _open(context),
+        child: ClipRRect(borderRadius: BorderRadius.circular(12), child: const MediaPlaceholder(icon: 'video', label: 'Tap to play video')),
+      );
 }

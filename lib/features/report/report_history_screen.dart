@@ -64,7 +64,7 @@ class _HistoryState extends ConsumerState<ReportHistoryScreen> {
         error: (e, _) => ErrorBox(e, onRetry: () => ref.invalidate(myReportsP)),
         data: (all) {
           final list = all.where(_match).toList();
-          if (list.isEmpty) return const EmptyText('Belum ada laporan.');
+          if (list.isEmpty) return const EmptyText('No reports yet.');
           return Column(children: [
             for (final r in list)
               Padding(

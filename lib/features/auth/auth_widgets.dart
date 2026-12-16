@@ -154,7 +154,7 @@ class SocialLogin extends StatelessWidget {
     Widget social(String label, Widget icon) {
       return Expanded(
         child: GestureDetector(
-          onTap: () => showSnack(context, '$label login belum diaktifkan.'),
+          onTap: () => showSnack(context, '$label login is not available yet.'),
           child: Container(
             height: 38,
             decoration: BoxDecoration(

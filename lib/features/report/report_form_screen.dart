@@ -66,7 +66,7 @@ class _ReportFormState extends ConsumerState<ReportFormScreen> {
   Future<bool> _save({required bool draft}) async {
     if (_roomId == null) return false;
     if (!draft && (_selected.isEmpty || _desc.text.trim().isEmpty)) {
-      showSnack(context, 'Pilih minimal satu kategori dan isi deskripsi.');
+      showSnack(context, 'Please select at least one category and fill in the description.');
       return false;
     }
     setState(() => _busy = true);
@@ -105,10 +105,10 @@ class _ReportFormState extends ConsumerState<ReportFormScreen> {
 
   Future<void> _send() async {
     if (_selected.isEmpty || _desc.text.trim().isEmpty) {
-      showSnack(context, 'Pilih minimal satu kategori dan isi deskripsi.');
+      showSnack(context, 'Please select at least one category and fill in the description.');
       return;
     }
-    final ok = await showConfirmDialog(context, title: 'Kirim Laporan?', message: 'Laporan kerusakan akan dikirim ke admin dan tidak dapat diubah setelah dikirim.', confirmLabel: 'Submit', cancelLabel: 'Back');
+    final ok = await showConfirmDialog(context, title: 'Submit Report?', message: 'Your damage report will be sent to the admin and cannot be changed after it is submitted.', confirmLabel: 'Submit', cancelLabel: 'Back');
     if (!ok || !mounted) return;
     if (await _save(draft: false) && mounted) context.go('/qreporting/submitted/$_draftId');
   }

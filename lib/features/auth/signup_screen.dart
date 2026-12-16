@@ -29,14 +29,14 @@ class _SignupState extends ConsumerState<SignupScreen> {
   Future<void> _submit() async {
     final nama = '${_first.text.trim()} ${_last.text.trim()}'.trim();
     if (nama.isEmpty || _email.text.trim().isEmpty || _pass.text.length < 6) {
-      showSnack(context, 'Lengkapi nama, email, dan password (min. 6 karakter).');
+      showSnack(context, 'Please fill in your name, email, and password (min. 6 characters).');
       return;
     }
     setState(() => _busy = true);
     try {
       final email = _email.text.trim().toLowerCase();
       if (!email.endsWith('@student.its.ac.id')) {
-        showSnack(context, 'Pendaftaran hanya untuk mahasiswa ITS (email @student.its.ac.id).');
+        showSnack(context, 'Sign up is only for ITS students (@student.its.ac.id email).');
         return;
       }
       final nrp = email.endsWith('@student.its.ac.id') ? email.split('@').first : null;
@@ -56,7 +56,7 @@ class _SignupState extends ConsumerState<SignupScreen> {
         } catch (_) {}
         if (mounted) context.go('/menu-utama');
       } else {
-        showSnack(context, 'Akun dibuat. Cek email untuk konfirmasi, lalu log in.');
+        showSnack(context, 'Account created. Check your email to confirm it, then log in.');
         context.go('/login');
       }
     } catch (e) {

@@ -43,7 +43,7 @@ class _ChatListState extends ConsumerState<ChatListScreen> {
         final list = await ref.read(chatRepoP).borrowers();
         if (!mounted) return;
         if (list.isEmpty) {
-          showSnack(context, 'Belum ada peminjam yang bisa dihubungi.');
+          showSnack(context, 'There are no borrowers to contact yet.');
           return;
         }
         final chosen = await showModalBottomSheet<Profile>(

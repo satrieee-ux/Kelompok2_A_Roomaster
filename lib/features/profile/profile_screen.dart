@@ -175,13 +175,13 @@ Future<void> showChangePassword(BuildContext context, WidgetRef ref) async {
         const SizedBox(height: 20),
         AppButton('Save', expand: true, onPressed: () async {
           if (a.text.length < 6 || a.text != b.text) {
-            showSnack(ctx, 'Password minimal 6 karakter dan harus sama.');
+            showSnack(ctx, 'Passwords must match and be at least 6 characters.');
             return;
           }
           try {
             await ref.read(authRepoP).changePassword(a.text);
             if (ctx.mounted) Navigator.pop(ctx);
-            if (context.mounted) showSnack(context, 'Password diperbarui.');
+            if (context.mounted) showSnack(context, 'Password updated.');
           } catch (e) {
             if (ctx.mounted) showSnack(ctx, friendlyError(e));
           }

@@ -40,7 +40,7 @@ class _RoomDetailState extends ConsumerState<RoomDetailScreen> {
   Future<void> _directions(Room r) async {
     final q = Uri.encodeComponent('${r.nama} ${r.alamat ?? r.lokasi ?? 'ITS Surabaya'}');
     final ok = await launchUrl(Uri.parse('https://www.google.com/maps/search/?api=1&query=$q'), mode: LaunchMode.externalApplication);
-    if (!ok && mounted) showSnack(context, 'Tidak bisa membuka peta.');
+    if (!ok && mounted) showSnack(context, 'Unable to open the map.');
   }
 
   Future<void> _chat(Room r) async {
@@ -167,7 +167,7 @@ class _RoomDetailState extends ConsumerState<RoomDetailScreen> {
                       _roundBtn('arrow-left', () => goBack(context, '/rooms')),
                       _roundBtn('share-2', () async {
                         await Clipboard.setData(ClipboardData(text: 'roomaster://rooms/${r.id}  (${r.nama})'));
-                        if (context.mounted) showSnack(context, 'Tautan ruangan disalin.');
+                        if (context.mounted) showSnack(context, 'Room link copied.');
                       }),
                     ]),
                   ),

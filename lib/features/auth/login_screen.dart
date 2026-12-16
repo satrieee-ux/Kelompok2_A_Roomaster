@@ -27,7 +27,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (_email.text.trim().isEmpty || _pass.text.isEmpty) {
-      showSnack(context, 'Isi email dan password.');
+      showSnack(context, 'Please enter your email and password.');
       return;
     }
     setState(() => _busy = true);
@@ -65,12 +65,12 @@ class _LoginState extends ConsumerState<LoginScreen> {
           GestureDetector(
             onTap: () async {
               if (_email.text.trim().isEmpty) {
-                showSnack(context, 'Isi email dulu untuk reset password.');
+                showSnack(context, 'Enter your email first to reset your password.');
                 return;
               }
               try {
                 await ref.read(authRepoP).resetPassword(_email.text);
-                if (context.mounted) showSnack(context, 'Tautan reset password dikirim ke email.');
+                if (context.mounted) showSnack(context, 'A password reset link has been sent to your email.');
               } catch (e) {
                 if (context.mounted) showSnack(context, friendlyError(e));
               }

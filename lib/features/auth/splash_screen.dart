@@ -36,7 +36,7 @@ class SplashScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text('Welcome to\nRoomaster.', textAlign: TextAlign.center, style: T.h5(C.primary900)),
                     const SizedBox(height: 4),
-                    Text('Pinjam Ruangan Langsung Beres,\nLapor Kerusakan Anti Stres.', textAlign: TextAlign.center, style: T.b3(C.grey800)),
+                    Text('Book Rooms with Ease,\nReport Damage Stress-Free.', textAlign: TextAlign.center, style: T.b3(C.grey800)),
                     const SizedBox(height: 56),
                     AppButton('Get Started', onPressed: () => context.go('/signup'), size: BtnSize.medium, expand: true),
                     const SizedBox(height: 12),

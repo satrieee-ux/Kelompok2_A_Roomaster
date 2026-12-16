@@ -24,6 +24,7 @@ import '../../data/models.dart';
 import '../../data/refresh_all.dart';
 import '../../data/report_providers.dart';
 import '../../data/room_providers.dart';
+import 'report_widgets.dart';
 
 // ---------------------------------------------------------------------
 // Form laporan
@@ -72,12 +73,20 @@ class _ReportFormState extends ConsumerState<ReportFormScreen> {
     setState(() => _busy = true);
     try {
       final repo = ref.read(reportRepoP);
-      final id = await repo.create(roomId: _roomId!, kategori: _selected.toList(), deskripsi: _desc.text.trim(), draft: draft, existingId: _draftId);
+      Future<int> save({required bool draft}) =>
+          repo.create(roomId: _roomId!, kategori: _selected.toList(), deskripsi: _desc.text.trim(), draft: draft, existingId: _draftId);
+      // Simpan sebagai draft dulu. Laporan baru dikirim setelah semua foto terunggah.
+      final id = await save(draft: true);
       _draftId = id;
-      if (_files.isNotEmpty) {
-        await repo.addMedia(id, _files);
-        _files.clear();
+      try {
+        while (_files.isNotEmpty) {
+          await repo.addMedia(id, [_files.first]);
+          _files.removeAt(0);
+        }
+      } finally {
+        ref.invalidate(reportMediaP(id));
       }
+      if (!draft) await save(draft: false);
       refreshReports(ref);
       return true;
     } catch (e) {
@@ -113,10 +122,35 @@ class _ReportFormState extends ConsumerState<ReportFormScreen> {
     if (await _save(draft: false) && mounted) context.go('/qreporting/submitted/$_draftId');
   }
 
+  Future<void> _addFrom(ImageSource source) async {
+    try {
+      final picked = source == ImageSource.camera ? [await pickImage(source)].nonNulls.toList() : await pickGallery();
+      if (picked.isNotEmpty && mounted) setState(() => _files.addAll(picked));
+    } catch (_) {
+      if (!mounted) return;
+      showSnack(context, source == ImageSource.camera ? 'Unable to open the camera. Please check the camera permission.' : 'Unable to open the gallery. Please try again.');
+    }
+  }
+
+  Future<void> _chooseSource() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(leading: const AppIcon('camera-plus'), title: Text('Camera', style: T.b4()), onTap: () => Navigator.pop(ctx, ImageSource.camera)),
+          ListTile(leading: const AppIcon('image'), title: Text('Gallery', style: T.b4()), onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
+        ]),
+      ),
+    );
+    if (source != null && mounted) await _addFrom(source);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.draftId != null && !_loaded) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final room = _roomId == null ? null : ref.watch(roomP(_roomId!)).valueOrNull;
+    final hasSaved = _draftId != null && (ref.watch(reportMediaP(_draftId!)).valueOrNull ?? const []).isNotEmpty;
     return PageShell(
       header: TopAppBar(title: 'Reporting', onBack: () => goBack(context, '/qreporting'), endIcon: 'x', onEnd: _cancel),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
@@ -159,18 +193,18 @@ class _ReportFormState extends ConsumerState<ReportFormScreen> {
         const SizedBox(height: 20),
         Text('Evidence', style: T.s2()),
         const SizedBox(height: 4),
-        Text('Upload photos or videos of the damage.', style: T.b3(C.grey600)),
+        Text('Upload photos of the damage.', style: T.b3(C.grey600)),
         const SizedBox(height: 16),
+        if (hasSaved) ...[
+          Text('Already uploaded', style: T.b4()),
+          const SizedBox(height: 8),
+          ReportEvidenceGrid(id: _draftId!),
+          const SizedBox(height: 16),
+        ],
         MediaUploadBox(
           files: _files,
-          onCamera: () async {
-            final f = await pickImage(ImageSource.camera);
-            if (f != null) setState(() => _files.add(f));
-          },
-          onGallery: () async {
-            final l = await pickGallery();
-            if (l.isNotEmpty) setState(() => _files.addAll(l));
-          },
+          onCamera: _chooseSource,
+          onGallery: () => _addFrom(ImageSource.gallery),
           onRemove: (i) => setState(() => _files.removeAt(i)),
         ),
       ]),

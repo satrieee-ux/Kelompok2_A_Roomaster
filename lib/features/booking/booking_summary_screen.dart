@@ -65,6 +65,24 @@ class BookingSummaryScreen extends ConsumerWidget {
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: ErrorBox(e, onRetry: () => ref.invalidate(bookingP(id))))),
       data: (b) {
+        // Peminjaman yang dibatalkan tidak boleh dilihat pengguna.
+        if (b.status == 'dibatalkan') {
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text('Booking not found.', style: T.s1(C.grey700), textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Text('This booking is no longer available.', style: T.b3(C.grey500), textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  AppButton('Back to Bookings', onPressed: () => goBack(context, '/bookings')),
+                ]),
+              ),
+            ),
+          );
+        }
         final room = ref.watch(roomP(b.idRuangan)).valueOrNull;
         final docs = ref.watch(bookingDocsP(id)).valueOrNull ?? const <BookingDoc>[];
         final today = DateTime.now();

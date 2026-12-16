@@ -39,6 +39,8 @@ class _BookingsState extends ConsumerState<BookingsScreen> {
   bool _desc = true;
 
   bool _match(Booking b) {
+    // Pengajuan yang dibatalkan tidak ditampilkan ke pengguna.
+    if (b.status == 'dibatalkan') return false;
     switch (_tab) {
       case 1:
         return b.isActive;

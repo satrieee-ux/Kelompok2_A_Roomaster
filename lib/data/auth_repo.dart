@@ -41,9 +41,38 @@ class AuthRepo {
   }
 
   Future<void> updateProfile({String? nama, String? noTelepon, DateTime? tanggalLahir, String? fotoProfil}) async {
+    // Pastikan nomor telepon tidak dipakai pengguna lain.
+    String? phoneValue;
+    final phoneProvided = noTelepon != null;
+    if (phoneProvided) {
+      final phone = noTelepon.trim();
+      if (phone.isNotEmpty) {
+        // Cek lewat RPC (security definer) agar tidak terhalang RLS.
+        try {
+          final taken = await db.rpc('cek_nomor_telepon', params: {'p_phone': phone});
+          if (taken == true) {
+            throw Exception('Nomor telepon sudah digunakan oleh pengguna lain.');
+          }
+        } catch (e) {
+          final msg = e.toString();
+          // Kalau memang duplikat, teruskan pesan ramah.
+          if (msg.contains('Nomor telepon sudah digunakan')) rethrow;
+          // Jika RPC belum dipasang di database, lewati precheck;
+          // constraint unik (migration) akan tetap mencegah duplikasi saat update.
+          final lower = msg.toLowerCase();
+          final missingRpc = lower.contains('cek_nomor_telepon') &&
+              (lower.contains('function') || lower.contains('could not find') || lower.contains('pgrst'));
+          if (!missingRpc) rethrow;
+        }
+        phoneValue = phone;
+      } else {
+        phoneValue = null; // kosongkan nomor telepon
+      }
+    }
+
     await db.from('profiles').update({
       if (nama != null) 'nama': nama,
-      if (noTelepon != null) 'no_telepon': noTelepon,
+      if (phoneProvided) 'no_telepon': phoneValue,
       if (tanggalLahir != null) 'tanggal_lahir': Fmt.isoDate(tanggalLahir),
       if (fotoProfil != null) 'foto_profil': fotoProfil,
     }).eq('id', myId);

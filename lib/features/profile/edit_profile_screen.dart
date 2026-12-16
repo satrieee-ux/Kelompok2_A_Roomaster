@@ -41,8 +41,10 @@ class _EditState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _save(Profile p) async {
-    if (_nama.text.trim().isEmpty) {
-      showSnack(context, 'Name cannot be empty.');
+    final nama = _nama.text.trim();
+    final phone = _phone.text.trim();
+    if (nama.isEmpty) {
+      showSnack(context, 'Nama tidak boleh kosong.');
       return;
     }
     setState(() => _busy = true);
@@ -50,10 +52,11 @@ class _EditState extends ConsumerState<EditProfileScreen> {
       final repo = ref.read(authRepoP);
       String? path;
       if (_photo != null) path = await repo.uploadAvatar(_photo!);
-      await repo.updateProfile(nama: _nama.text.trim(), noTelepon: _phone.text.trim(), tanggalLahir: _date, fotoProfil: path);
+      // Kirim nomor telepon (string kosong dianggap tidak diisi) agar bisa dicek keunikannya.
+      await repo.updateProfile(nama: nama, noTelepon: phone, tanggalLahir: _date, fotoProfil: path);
       ref.invalidate(profileP);
       if (mounted) {
-        showSnack(context, 'Profile updated.');
+        showSnack(context, 'Profil diperbarui.');
         goBack(context, '/profile');
       }
     } catch (e) {

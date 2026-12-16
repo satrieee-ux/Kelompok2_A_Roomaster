@@ -75,7 +75,7 @@ class Fmt {
     return 'Up to $n Person ($s)';
   }
 
-  /// "20 Orang"
-  static String capacityShort(int n) => '$n Orang';
+  /// "20 People"
+  static String capacityShort(int n) => '$n People';
 
 }

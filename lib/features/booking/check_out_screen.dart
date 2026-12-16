@@ -42,7 +42,7 @@ class _CheckOutState extends ConsumerState<CheckOutScreen> with MediaPicking {
 
   Future<void> _go() async {
     if (_checked.length < _checklist.length) {
-      showSnack(context, 'Selesaikan seluruh checklist kebersihan.');
+      showSnack(context, 'Please complete the cleanliness checklist.');
       return;
     }
     final ok = await showConfirmDialog(context, title: 'Are you sure?', message: 'Before proceeding, make sure that your check-out is aligned with Roomasters’ Terms and Conditions.', confirmLabel: 'Proceed');

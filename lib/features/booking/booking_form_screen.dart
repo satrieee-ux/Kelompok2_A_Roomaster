@@ -76,7 +76,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
 
   Future<void> _pickTime() async {
     if (_date == null) {
-      showSnack(context, 'Pilih tanggal dulu.');
+      showSnack(context, 'Please select a date first.');
       return;
     }
     try {
@@ -115,7 +115,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
 
   Future<void> _continue() async {
     if (!_formOk || _date == null || _time == null) {
-      showSnack(context, 'Lengkapi semua kolom, tanggal, dan jam.');
+      showSnack(context, 'Please complete all fields, the date, and the time.');
       return;
     }
     setState(() => _busy = true);
@@ -142,7 +142,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
       }
     } catch (e) {
       final m = friendlyError(e);
-      if (mounted) showSnack(context, m.contains('bentrok') || m.contains('exclusion') ? 'Jam yang dipilih sudah terpakai. Pilih jam lain.' : m);
+      if (mounted) showSnack(context, m.contains('bentrok') || m.contains('exclusion') ? 'The selected time is already booked. Please choose another time.' : m);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -211,7 +211,7 @@ class _BookingFormState extends ConsumerState<BookingFormScreen> {
                           : (_formOk ? 'Date selected. Tap below to' : 'Complete the details above to'),
                       style: T.b3(C.grey600)),
                   GestureDetector(
-                    onTap: _date == null ? _pickDate : (_formOk ? _pickTime : () => showSnack(context, 'Isi nama kegiatan, tujuan, dan departemen dulu.')),
+                    onTap: _date == null ? _pickDate : (_formOk ? _pickTime : () => showSnack(context, 'Please fill in the activity name, purpose, and department first.')),
                     child: Text('check room availability.', style: T.b4(C.primary500).copyWith(decoration: TextDecoration.underline)),
                   ),
                 ]),

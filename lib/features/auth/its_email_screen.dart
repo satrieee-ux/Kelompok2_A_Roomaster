@@ -37,7 +37,7 @@ class _ItsEmailState extends State<ItsEmailScreen> {
           'Next',
           onPressed: () {
             if (_email.text.trim().isEmpty) {
-              showSnack(context, 'Isi email ITS.');
+              showSnack(context, 'Please enter your ITS email.');
               return;
             }
             context.push('/login-its/password', extra: _email.text.trim());

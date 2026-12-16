@@ -42,7 +42,7 @@ class _EditState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _save(Profile p) async {
     if (_nama.text.trim().isEmpty) {
-      showSnack(context, 'Nama tidak boleh kosong.');
+      showSnack(context, 'Name cannot be empty.');
       return;
     }
     setState(() => _busy = true);
@@ -53,7 +53,7 @@ class _EditState extends ConsumerState<EditProfileScreen> {
       await repo.updateProfile(nama: _nama.text.trim(), noTelepon: _phone.text.trim(), tanggalLahir: _date, fotoProfil: path);
       ref.invalidate(profileP);
       if (mounted) {
-        showSnack(context, 'Profil diperbarui.');
+        showSnack(context, 'Profile updated.');
         goBack(context, '/profile');
       }
     } catch (e) {

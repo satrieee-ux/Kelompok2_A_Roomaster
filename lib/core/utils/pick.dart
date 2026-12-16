@@ -37,6 +37,6 @@ Future<PickedUpload?> pickDocument() async {
   final f = r.files.first;
   final b = f.bytes;
   if (b == null) return null;
-  if (b.length > 10 * 1024 * 1024) throw Exception('Ukuran berkas maksimal 10 MB.');
+  if (b.length > 10 * 1024 * 1024) throw Exception('Maximum file size is 10 MB.');
   return PickedUpload(name: f.name, bytes: b, mime: _mime(f.name, b));
 }

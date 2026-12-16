@@ -47,8 +47,9 @@ class RoomImage extends StatelessWidget {
   }
 }
 
-/// Gambar dari bucket privat lewat signed URL.
-class SignedImage extends StatelessWidget {
+/// Gambar dari bucket privat lewat signed URL. Bila berkas tidak bisa dimuat,
+/// tampil ikon dan pesan yang bisa diketuk untuk mencoba lagi.
+class SignedImage extends StatefulWidget {
   const SignedImage({super.key, required this.bucket, required this.path, this.width, this.height, this.fit = BoxFit.cover, this.radius});
   final String bucket, path;
   final double? width, height;
@@ -56,17 +57,77 @@ class SignedImage extends StatelessWidget {
   final BorderRadius? radius;
 
   @override
+  State<SignedImage> createState() => _SignedImageState();
+}
+
+class _SignedImageState extends State<SignedImage> {
+  late Future<String> _url = _load();
+
+  Future<String> _load() => StorageUrls.signedUrl(widget.bucket, widget.path);
+
+  @override
+  void didUpdateWidget(SignedImage old) {
+    super.didUpdateWidget(old);
+    if (old.bucket != widget.bucket || old.path != widget.path) _url = _load();
+  }
+
+  void _retry() => setState(() {
+        _url = _load();
+      });
+
+  Widget _loading() => Container(
+        width: widget.width,
+        height: widget.height,
+        color: C.grey200,
+        child: const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: C.grey400, strokeWidth: 2))),
+      );
+
+  Widget _failed() => GestureDetector(
+        onTap: _retry,
+        child: MediaPlaceholder(icon: 'image', label: 'Photo unavailable', width: widget.width, height: widget.height),
+      );
+
+  @override
   Widget build(BuildContext context) {
-    final box = Container(width: width, height: height, color: C.grey200);
     final w = FutureBuilder<String>(
-      future: StorageUrls.signedUrl(bucket, path),
+      future: _url,
       builder: (_, snap) {
-        if (!snap.hasData) return box;
-        return Image.network(snap.data!, width: width, height: height, fit: fit, errorBuilder: (_, __, ___) => box);
+        if (snap.connectionState != ConnectionState.done) return _loading();
+        if (!snap.hasData) return _failed();
+        return Image.network(
+          snap.data!,
+          width: widget.width,
+          height: widget.height,
+          fit: widget.fit,
+          loadingBuilder: (_, child, progress) => progress == null ? child : _loading(),
+          errorBuilder: (_, __, ___) => _failed(),
+        );
       },
     );
-    return radius == null ? w : ClipRRect(borderRadius: radius!, child: w);
+    return widget.radius == null ? w : ClipRRect(borderRadius: widget.radius!, child: w);
   }
+}
+
+/// Kotak pengganti media: ikon dan keterangan singkat.
+class MediaPlaceholder extends StatelessWidget {
+  const MediaPlaceholder({super.key, required this.icon, required this.label, this.width, this.height});
+  final String icon, label;
+  final double? width, height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: width,
+        height: height,
+        color: C.grey200,
+        padding: const EdgeInsets.all(8),
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            AppIcon(icon, size: 24, color: C.grey500),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, style: T.c3(C.grey600)),
+          ]),
+        ),
+      );
 }
 
 /// Avatar bulat: foto profil (bucket publik "profil") atau inisial.
@@ -380,13 +441,47 @@ String friendlyError(Object e) {
       .replaceFirst('AuthException', '')
       .replaceFirst(RegExp(r'^\(?message:\s*'), '');
   if (s.contains('SocketException') || s.contains('ClientException')) {
-    return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+    return 'Unable to connect to the server. Please check your internet connection.';
   }
-  if (s.contains('Invalid login credentials')) return 'Email atau password salah.';
-  if (s.contains('Email not confirmed')) return 'Email belum dikonfirmasi. Periksa kotak masuk Anda.';
-  if (s.contains('already registered')) return 'Email sudah terdaftar.';
-  return s.trim().isEmpty ? 'Terjadi kesalahan. Coba lagi.' : s.trim();
+  if (s.contains('Invalid login credentials')) return 'Incorrect email or password.';
+  if (s.contains('Email not confirmed')) return 'Your email is not confirmed yet. Please check your inbox.';
+  if (s.contains('already registered')) return 'This email is already registered.';
+  for (final e in _serverMessages.entries) {
+    if (s.contains(e.key)) return e.value;
+  }
+  return s.trim().isEmpty ? 'Something went wrong. Please try again.' : s.trim();
 }
+
+/// Terjemahan pesan `raise exception` dari database (supabase/migrations).
+/// Kunci dicocokkan sebagai potongan teks, jadi awalan pesan sudah cukup.
+const _serverMessages = {
+  'Pendaftaran hanya untuk mahasiswa ITS': 'Sign up is only for ITS students (@student.its.ac.id email).',
+  'Peminjaman tidak ditemukan': 'Booking not found.',
+  'Pengajuan tidak dapat dikirim': 'This booking can no longer be submitted.',
+  'Tanggal peminjaman sudah lewat': 'The booking date has already passed.',
+  'Dokumen KTM/KTP dan surat peminjaman wajib': 'Please upload both your KTM/KTP and the Surat Peminjaman.',
+  'Ruangan sudah dipesan pada jam tersebut': 'This room is already booked at that time.',
+  'Peminjaman tidak dapat dibatalkan': 'This booking can no longer be cancelled.',
+  'Check-in hanya untuk peminjaman': 'Check-in is only available for approved bookings.',
+  'Check-in hanya dapat dilakukan': 'Check-in is only available on the booking date.',
+  'Check-in dibuka 30 menit': 'Check-in opens 30 minutes before the booking starts and closes when it ends.',
+  'foto kondisi awal ruangan': 'Please upload at least one photo of the initial room condition.',
+  'Check-out hanya untuk peminjaman': 'Check-out is only available for ongoing bookings.',
+  'foto kondisi akhir ruangan': 'Please upload at least one photo of the final room condition.',
+  'Hanya TU yang dapat meninjau': 'Only TU staff can review bookings.',
+  'Peminjaman tidak berstatus pending': 'This booking is no longer pending.',
+  'Aksi tidak dikenal': 'Unknown action.',
+  'Catatan wajib diisi': 'A note is required to revise or reject a booking.',
+  'Hanya Sarpras yang dapat': 'Only Sarpras staff can update reports.',
+  'Status tidak valid': 'Invalid status for this update.',
+  'Laporan tidak ditemukan': 'Report not found.',
+  'Belum login': 'Please log in first.',
+  'Hanya mahasiswa yang dapat memulai': 'Only students can start this conversation.',
+  'Belum ada TU yang tersedia': 'No TU staff are available yet.',
+  'Percakapan hanya antara': 'Conversations are only between students and TU staff.',
+  'Hanya TU yang dapat memulai': 'Only TU staff can start this conversation.',
+  'Peminjam tidak ditemukan': 'Borrower not found.',
+};
 
 void showSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)

@@ -45,7 +45,7 @@ class _ScanState extends ConsumerState<QReportScanScreen> {
       final room = await ref.read(roomRepoP).byKode(kode);
       if (!mounted) return;
       if (room == null) {
-        showSnack(context, 'QR tidak dikenali: $kode');
+        showSnack(context, 'QR code not recognized: $kode');
       } else {
         await context.push('/qreporting/report?room=${room.id}');
       }
@@ -64,7 +64,7 @@ class _ScanState extends ConsumerState<QReportScanScreen> {
     if (!mounted) return;
     final v = cap?.barcodes.firstOrNull?.rawValue;
     if (v == null) {
-      showSnack(context, 'Tidak ada QR pada gambar.');
+      showSnack(context, 'No QR code found in the image.');
     } else {
       _resolve(v);
     }
@@ -112,7 +112,7 @@ class _ScanState extends ConsumerState<QReportScanScreen> {
               Positioned.fill(
                 child: Container(
                   color: C.grey800,
-                  child: MobileScanner(controller: _ctrl, onDetect: (c) => _resolve(c.barcodes.firstOrNull?.rawValue), errorBuilder: (_, e, __) => Center(child: Text('Kamera tidak tersedia', style: T.b3(Colors.white)))),
+                  child: MobileScanner(controller: _ctrl, onDetect: (c) => _resolve(c.barcodes.firstOrNull?.rawValue), errorBuilder: (_, e, __) => Center(child: Text('Camera is not available', style: T.b3(Colors.white)))),
                 ),
               ),
               Align(alignment: const Alignment(0, -.35), child: SizedBox(width: 230, height: 230, child: Stack(children: [corner(Alignment.topLeft), corner(Alignment.topRight), corner(Alignment.bottomLeft), corner(Alignment.bottomRight)]))),

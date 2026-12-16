@@ -10,7 +10,13 @@ class BookingRepo {
   static const _v = 'v_peminjaman';
 
   Future<List<Booking>> mine() async {
-    final rows = await db.from(_v).select().eq('id_peminjam', myId).order('tanggal_pakai', ascending: false).order('waktu_mulai', ascending: false);
+    final rows = await db
+        .from(_v)
+        .select()
+        .eq('id_peminjam', myId)
+        .neq('status', 'dibatalkan')
+        .order('tanggal_pakai', ascending: false)
+        .order('waktu_mulai', ascending: false);
     return rows.map(Booking.fromMap).toList();
   }
 

@@ -9,6 +9,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/text.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/pick.dart';
+import '../../core/utils/qr_image.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bars.dart';
@@ -22,6 +23,7 @@ import '../../core/widgets/status.dart';
 import '../../core/widgets/tabs.dart';
 import '../../data/models.dart';
 import '../../data/room_providers.dart';
+import 'room_picker_sheet.dart';
 
 // ---------------------------------------------------------------------
 // Scan QR
@@ -58,16 +60,24 @@ class _ScanState extends ConsumerState<QReportScanScreen> {
   }
 
   Future<void> _fromImage() async {
-    final x = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (x == null) return;
-    final cap = await _ctrl.analyzeImage(x.path);
-    if (!mounted) return;
-    final v = cap?.barcodes.firstOrNull?.rawValue;
-    if (v == null) {
-      showSnack(context, 'No QR code found in the image.');
-    } else {
-      _resolve(v);
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600);
+      if (x == null) return;
+      final v = await readQrFromImage(await x.readAsBytes());
+      if (!mounted) return;
+      if (v == null) {
+        showSnack(context, 'No QR code found in the image.');
+      } else {
+        await _resolve(v);
+      }
+    } catch (_) {
+      if (mounted) showSnack(context, 'Unable to read the image. Please try another one.');
     }
+  }
+
+  Future<void> _chooseRoom() async {
+    final room = await showRoomPicker(context);
+    if (room != null && mounted) context.push('/qreporting/report?room=${room.id}');
   }
 
   @override
@@ -123,6 +133,8 @@ class _ScanState extends ConsumerState<QReportScanScreen> {
         ),
         const SizedBox(height: 24),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('Scan or Upload Designated QR from rooms to make a report.', textAlign: TextAlign.center, style: T.b3(C.grey600))),
+        const SizedBox(height: 12),
+        AppButton('Choose Room Manually', onPressed: _chooseRoom, variant: BtnVariant.soft, size: BtnSize.medium),
       ]),
     );
   }

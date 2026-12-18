@@ -12,14 +12,15 @@ final myBookingsP = FutureProvider<List<Booking>>((ref) {
   return ref.read(bookingRepoP).mine();
 });
 
-final bookingP = FutureProvider.family<Booking, int>((ref, id) => ref.read(bookingRepoP).byId(id));
+// autoDispose: detail diambil ulang tiap halaman dibuka (status bisa diubah TU di perangkat lain).
+final bookingP = FutureProvider.autoDispose.family<Booking, int>((ref, id) => ref.read(bookingRepoP).byId(id));
 
 final upcomingP = FutureProvider<Booking?>((ref) {
   ref.watch(userIdP);
   return ref.read(bookingRepoP).upcoming();
 });
 
-final bookingDocsP = FutureProvider.family<List<BookingDoc>, int>((ref, id) => ref.read(bookingRepoP).docs(id));
+final bookingDocsP = FutureProvider.autoDispose.family<List<BookingDoc>, int>((ref, id) => ref.read(bookingRepoP).docs(id));
 
 final bookingHistoryP = FutureProvider.family<List<Map<String, dynamic>>, int>((ref, id) => ref.read(bookingRepoP).history(id));
 

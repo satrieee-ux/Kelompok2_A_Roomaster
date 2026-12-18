@@ -6,15 +6,15 @@ Proyek Kelompok 2 – TEKBER A, Institut Teknologi Sepuluh Nopember (ITS).
 
 ## Anggota Kelompok
 
-| No | Nama | NRP |
-|----|------|-----|
-| 1 | Nayla Eka Widazulfia | 5026241100 |
-| 2 | Muhammad Satrio Adjie | 5026241065 |
-| 3 | Christine Rotua Deborah H. | 5026241028 |
-| 4 | Thalia Harnum Fathina | 5026241201 |
-| 5 | Naina Mazaya Putri | 5026241183 |
-| 6 | Nayla Rameyza Alya | 5026241059 |
-| 7 | Salsa Aulia Azzahra H. | 5026241019 |
+| No | Nama | NRP | Username |
+|----|------|-----|-----|
+| 1 | Nayla Eka Widazulfia | 5026241100 | widazulfia |
+| 2 | Muhammad Satrio Adjie | 5026241065 | satrieee-ux |
+| 3 | Christine Rotua Deborah H. | 5026241028 | christinerwotua |
+| 4 | Thalia Harnum Fathina | 5026241201 | thaliaharnumfathina |
+| 5 | Naina Mazaya Putri | 5026241183 | Naina183 |
+| 6 | Nayla Rameyza Alya | 5026241059 | nrzya |
+| 7 | Salsa Aulia Azzahra H. | 5026241019 | Salsa019 |
 
 ## Deskripsi Singkat
 
